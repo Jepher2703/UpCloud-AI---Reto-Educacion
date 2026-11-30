@@ -34,11 +34,14 @@ export const NIVEL_PUNTAJE: Record<string, number> = { alto: 90, medio: 75, expl
 
 export const arr = (x: unknown): string[] => (Array.isArray(x) ? x.map(String) : typeof x === "string" && x ? x.split(/;\s*/) : []);
 
+/** En local el navegador usa el proxy /api/orientar; publicado (GitHub Pages) llama directo a la API de AWS (VITE_ORIENTADOR_URL). */
+const BASE = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_ORIENTADOR_URL ?? "").replace(/\/$/, "");
+
 async function post<T>(ruta: string, cuerpo: unknown): Promise<T> {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), 45000);
   try {
-    const r = await fetch(`/api/orientar/${ruta}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal: ctrl.signal });
+    const r = await fetch(BASE ? `${BASE}/${ruta}` : `/api/orientar/${ruta}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo), signal: ctrl.signal });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j) throw new Error(j?.error ?? `http_${r.status}`);
     return j as T;
