@@ -151,12 +151,11 @@ export function Conversa() {
               {ia.sugerencias.map((q) => <button key={q} onClick={() => void enviar(q)} className="min-h-11 shrink-0 rounded-full border-2 border-line bg-white px-3 text-sm font-semibold">{q}</button>)}
             </div>
           )}
-          {turnos >= 2 && (
+          {listo && (
             <div className="mb-2">
-              <Btn small variant={listo ? "primary" : "secondary"} disabled={ia.busy} onClick={() => void verOpciones()}>
+              <Btn small variant="primary" disabled={ia.busy} onClick={() => void verOpciones()}>
                 <Sparkles size={18} aria-hidden />Ver mis opciones<ArrowRight size={18} aria-hidden />
               </Btn>
-              {!listo && <p className="mt-1 text-center text-xs text-ink2">Si me cuentas un poco más, tus opciones serán más precisas. Si no, serán más generales.</p>}
             </div>
           )}
           <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void enviar(texto); }}>
