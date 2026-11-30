@@ -32,6 +32,7 @@ export interface IaState {
   rec: IaResultado | null;
   busy: boolean;
   error: string | null;
+  apoyo?: boolean;
 }
 const IA0: IaState = { hist: [], perfil: null, estado: null, sugerencias: [], rec: null, busy: false, error: null };
 

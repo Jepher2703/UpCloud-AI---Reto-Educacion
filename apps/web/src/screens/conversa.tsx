@@ -62,7 +62,7 @@ export function Conversa() {
       try {
         const r = await iaChat(nuevo.slice(-24), ia.perfil);
         const conRespuesta: IaMsg[] = [...nuevo, { rol: "assistant", texto: r.mensaje }];
-        set((o) => ({ ia: { ...o.ia, hist: conRespuesta, perfil: r.perfil, estado: r.estado, sugerencias: r.tipo === "apoyo" ? [] : (r.sugerencias ?? []), busy: false } }));
+        set((o) => ({ ia: { ...o.ia, hist: conRespuesta, perfil: r.perfil, estado: r.estado, sugerencias: r.tipo === "apoyo" ? [] : (r.sugerencias ?? []), apoyo: r.tipo === "apoyo", busy: false } }));
         if (turnos === 0) addXp(5);
         void speak(r.mensaje);
       } catch {
@@ -107,7 +107,7 @@ export function Conversa() {
     }
   };
 
-  const listo = ia.estado?.listo_para_recomendar === true;
+  const listo = ia.estado?.listo_para_recomendar === true && !ia.apoyo;
   return (
     <Screen pad={false}>
       <div className="mx-auto flex h-[100dvh] w-full max-w-[640px] flex-col px-4 pb-3 pt-3 safe-top">
