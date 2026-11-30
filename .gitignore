@@ -163,3 +163,5 @@ dist
 
 web.log
 docs/ux-reviews/shots
+__pycache__/
+*.pyc
