@@ -189,9 +189,13 @@ def estado_perfil(perfil, turnos_usuario):
     n2 = sum(1 for x in pts if x >= 2)
     n3 = sum(1 for x in pts if x >= 3)
     intereses_ok = n2 >= 2
+    # Interés "preciso": algo que le gusta mucho, o varias señales distintas. Un "me gustan las matemáticas" suelto no basta.
+    intereses_precisos = n3 >= 1 or n2 >= 3
     falta = []
     if not intereses_ok:
         falta.append("intereses")
+    elif not intereses_precisos:
+        falta.append("detalle_intereses")
     if p["restricciones"]["presupuesto_mensual"] is None:
         falta.append("presupuesto")
     if not p["preocupaciones"]:
@@ -200,7 +204,8 @@ def estado_perfil(perfil, turnos_usuario):
         falta.append("tipo_preferido")
     if all(v is None for v in p["notas"].values()):
         falta.append("notas")
-    listo = (intereses_ok and p["restricciones"]["presupuesto_mensual"] is not None
+    listo = (intereses_ok and intereses_precisos and turnos_usuario >= 5
+             and p["restricciones"]["presupuesto_mensual"] is not None
              and p["restricciones"]["tipo_preferido"] is not None
              and (bool(p["preocupaciones"]) or turnos_usuario >= 6)) or turnos_usuario >= 8
     if n3 >= 2 and turnos_usuario >= 4:

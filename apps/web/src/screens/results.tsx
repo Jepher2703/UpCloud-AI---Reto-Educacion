@@ -32,7 +32,7 @@ import { useVoice } from "../voice";
 import { AreaIcon, Btn, Card, Meter, Note, Screen, Tag } from "../ui";
 import { shareCard } from "../share";
 import { NIVEL_TEXTO } from "../orientador";
-import { IaExplica, IaMercado, IaTarjeta, primerPorQue } from "./iaview";
+import { FuentesAlcance, IaExplica, IaMercado, IaTarjeta, LeyendaEncaje, primerPorQue, tonoNivel } from "./iaview";
 
 export const askRumbi = (text: string, careerId?: string) => window.dispatchEvent(new CustomEvent("rumbi-ask", { detail: { text, careerId } }));
 
@@ -96,7 +96,7 @@ function RumboCard({ x, i }: { x: Scored; i: number }) {
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             <Tag tone={x.c.tipo === "U" ? "magenta" : "lago"}>{x.c.tipo === "U" ? "Universidad" : "Instituto"}</Tag>
             <Tag>{x.c.dur} años</Tag>
-            <Tag tone={i === 0 ? "lago" : "sol"}>{ia ? NIVEL_TEXTO[ia.nivel_ajuste] : i === 0 ? "Mayor afinidad" : `Afinidad ${afinidad(x.s)}`}</Tag>
+            <Tag tone={ia ? tonoNivel(ia.nivel_ajuste) : i === 0 ? "lago" : "sol"}>{ia ? NIVEL_TEXTO[ia.nivel_ajuste] : i === 0 ? "Mayor afinidad" : `Afinidad ${afinidad(x.s)}`}</Tag>
           </div>
         </div>
         <button aria-label={fav ? "Quitar de favoritas" : "Guardar"} aria-pressed={fav} onClick={() => set({ fav: fav ? s.fav.filter((f) => f !== x.c.id) : [...s.fav, x.c.id] })} className="grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 border-line">
@@ -141,11 +141,11 @@ export function Results() {
         <p>{line}</p>
         <button className="results-replay" onClick={() => speak(line)} aria-label="Escuchar orientación"><Volume2 size={16} aria-hidden /><span>Escuchar</span></button>
       </div>
+      {res && <LeyendaEncaje />}
       {s.demoId && <p className="mb-3 text-sm text-ink2">Perfil de ejemplo {s.demoId} (inventado).</p>}
       <ol className="results-grid m-0 grid list-none gap-4 p-0">{rec.top.map((x, i) => <RumboCard key={x.c.id} x={x} i={i} />)}</ol>
-      {res ? <p className="mt-3 text-sm text-ink2">{res.aviso}{res.fuentes ? ` Fuentes: ${Object.values(res.fuentes).join(" · ")}.` : ""}</p>
+      {res ? <FuentesAlcance res={res} />
         : <p className="mt-3 text-sm text-ink2">Semáforo con datos oficiales de egresados (Minedu y Pronabec, 2023). Gris = no hay dato y no lo inventamos.</p>}
-      {res?.mensaje_cierre && <p className="mt-2 text-[15px]">{res.mensaje_cierre}</p>}
 
       {rec.more.length > 0 && <section className="results-alternatives" aria-labelledby="alternatives-title">
       <h2 id="alternatives-title" className="text-2xl font-extrabold">Más carreras para explorar</h2>
@@ -165,14 +165,14 @@ export function Results() {
 
       <div className="page-actions mt-8 grid gap-3">
         <Btn onClick={() => { void shareCard(rec.top, s.nick); badge("compartidor"); addXp(15); }}><Share2 size={18} aria-hidden />Compartir mi Top 3</Btn>
-        <button className="results-update" onClick={restart}>Actualizar mis respuestas<ArrowRight size={18} aria-hidden /></button>
+        <button className="results-update" onClick={() => go("conversa")}>Actualizar mis respuestas<ArrowRight size={18} aria-hidden /></button>
       </div>
-      <p className="mt-6 text-sm text-ink2">Rumbo orienta, no decide.</p>
       <dialog ref={settingsDialog} className="settings-dialog" aria-labelledby="settings-title" onClick={(e) => { if (e.target === e.currentTarget) settingsDialog.current?.close(); }}>
         <header><h2 id="settings-title">Configuración</h2><button aria-label="Cerrar configuración" onClick={() => settingsDialog.current?.close()}><X size={22} aria-hidden /></button></header>
         <label className="settings-name">Cómo te llamamos<input value={s.nick} maxLength={40} placeholder="Tu nombre o apodo" autoComplete="nickname" onChange={(e) => set({ nick: e.target.value })} /></label>
         <div className="settings-voice"><span>Leer mensajes en voz alta</span><button role="switch" aria-checked={s.voiceOn} aria-label="Leer mensajes en voz alta" onClick={() => { if (s.voiceOn) window.speechSynthesis?.cancel(); set({ voiceOn: !s.voiceOn, speaking: false }); }}><span /></button></div>
-        <button className="settings-answers" onClick={() => { settingsDialog.current?.close(); restart(); }}><span><b>Actualizar mis respuestas</b><small>Vuelve al cuestionario para revisar tus rumbos.</small></span><ArrowRight size={20} aria-hidden /></button>
+        <button className="settings-answers" onClick={() => { settingsDialog.current?.close(); go("conversa"); }}><span><b>Actualizar mis respuestas</b><small>Vuelve a la conversación con lo que ya me contaste.</small></span><ArrowRight size={20} aria-hidden /></button>
+        <button className="settings-answers" onClick={() => { settingsDialog.current?.close(); restart(); }}><span><b>Empezar de cero</b><small>Borra la conversación y empieza otra vez.</small></span><ArrowRight size={20} aria-hidden /></button>
         <Btn onClick={() => settingsDialog.current?.close()}>Listo</Btn>
       </dialog>
     </Screen>

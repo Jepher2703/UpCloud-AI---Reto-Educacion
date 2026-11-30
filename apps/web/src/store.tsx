@@ -3,7 +3,7 @@ import { CARRERAS, CARRERA_BY_ID, CURSOS, PERFILES, buildProfile, profileFromDem
 
 import { NIVEL_PUNTAJE, type IaEstado, type IaMsg, type IaRec, type IaResultado } from "./orientador";
 
-export type Screen = "welcome" | "conversa" | "guide" | "results" | "carreras" | "detail" | "sim" | "familia" | "becas" | "ruta";
+export type Screen = "welcome" | "conversa" | "guide" | "results" | "carreras" | "detail" | "sim" | "familia" | "becas";
 export type BadgeId = "explorer" | "detective" | "familia" | "pregunton" | "compartidor";
 export type Nota = "AD" | "A" | "B" | "C";
 export const NOTA_VAL: Record<Nota, number> = { AD: 4, A: 3, B: 2, C: 1 };
