@@ -28,6 +28,7 @@ export function Familia() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const presupuesto = ((s.ia.perfil as { restricciones?: { presupuesto_mensual?: number | null } } | null)?.restricciones?.presupuesto_mensual) ?? null;
   const maxIncome = Math.max(1, ...rec.top.map(({ c }) => ingreso(c.id) ?? 0));
 
   return (
@@ -43,7 +44,7 @@ export function Familia() {
           const hasCost = Number.isFinite(cost) && cost >= 0;
           return <Card key={c.id} className="family-study-card">
             <header><div className="family-card-top"><span className="family-area-icon"><AreaIcon area={c.area} size={23} /></span><span>OPCIÓN {i + 1}</span></div><h2>{c.nombre}</h2><p>{c.tipo === "U" ? "Universidad" : "Instituto"} · {c.dur} años de estudio</p></header>
-            <div className="family-investment"><h3><Wallet size={17} aria-hidden />Inversión en pensiones</h3><p className="family-cost">{hasCost ? cost === 0 ? "Sin pensión estimada" : `≈ ${money(cost)}` : "Costo por confirmar"}</p><p>{hasCost ? "Total referencial de toda la carrera." : "Confirma los pagos con la institución."}</p><span>{s.gestion === "publica" ? "Referencia para opción pública" : s.gestion === "privada" ? "Referencia para opción privada" : "Referencia intermedia del catálogo"}</span>{iaOf(c.id)?.presupuesto?.mensaje && <p className="mt-2 font-semibold">Con tu presupuesto: {iaOf(c.id)?.presupuesto?.mensaje}</p>}</div>
+            <div className="family-investment"><h3><Wallet size={17} aria-hidden />Inversión en pensiones</h3><p className="family-cost">{hasCost ? cost === 0 ? "Sin pensión estimada" : `≈ ${money(cost)}` : "Costo por confirmar"}</p><p>{hasCost ? "Total referencial de toda la carrera." : "Confirma los pagos con la institución."}</p><span>{s.gestion === "publica" ? "Referencia para opción pública" : s.gestion === "privada" ? "Referencia para opción privada" : "Referencia intermedia del catálogo"}</span>{presupuesto != null && iaOf(c.id)?.pension && <p className="mt-2 font-semibold">{iaOf(c.id)!.pension!.max <= presupuesto ? `Tu presupuesto de ${money(presupuesto)} al mes alcanza para la pensión máxima de referencia (${money(iaOf(c.id)!.pension!.max)}).` : `Tu presupuesto de ${money(presupuesto)} al mes cubre solo parte de las opciones privadas (hasta ${money(iaOf(c.id)!.pension!.max)} al mes); revisa también la opción pública.`}</p>}</div>
             <section className="family-expenses"><h3>Gastos por consultar</h3><p>{checks.expenses}</p></section>
             {iaOf(c.id)?.resumen_familia && <section className="family-expenses"><h3>Para conversar en casa</h3><p>{iaOf(c.id)?.resumen_familia}</p></section>}
             <section className="family-enrollment"><h3>Antes de matricularse</h3><p>{checks.check}</p></section>
