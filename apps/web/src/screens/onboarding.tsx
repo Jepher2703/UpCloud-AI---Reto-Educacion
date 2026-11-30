@@ -31,7 +31,9 @@ export function Welcome() {
     if (!v.ok) { setErrNick(v.motivo); return; }
     setErrNick("");
     if (v.valor !== s.nick) set({ nick: v.valor });
-    if (s.ia.hist.length > 0) { go("conversa"); return; }
+    // Si cambió el apodo, la conversación anterior era de otra persona: se empieza una nueva.
+    const mismoApodo = s.ia.hist[0]?.texto.startsWith(`¡Hola${v.valor ? ` ${v.valor}` : ""}! Soy Rumbi`);
+    if (s.ia.hist.length > 0 && mismoApodo) { go("conversa"); return; }
     set({ w: {}, idx: 0, step: 0, demoId: null, chat: [], bonus: {}, ia: { hist: [], perfil: null, estado: null, sugerencias: [], rec: null, busy: false, error: null } });
     go("conversa");
   };
