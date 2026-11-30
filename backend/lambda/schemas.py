@@ -207,7 +207,7 @@ def estado_perfil(perfil, turnos_usuario):
     listo = (intereses_ok and intereses_precisos and turnos_usuario >= 5
              and p["restricciones"]["presupuesto_mensual"] is not None
              and p["restricciones"]["tipo_preferido"] is not None
-             and (bool(p["preocupaciones"]) or turnos_usuario >= 6)) or turnos_usuario >= 8
+             and (bool(p["preocupaciones"]) or turnos_usuario >= 6)) or turnos_usuario >= 12
     if n3 >= 2 and turnos_usuario >= 4:
         conf = "alta"
     elif n2 >= 2:
