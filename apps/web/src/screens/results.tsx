@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, ExternalLink, Gamepad2, MessageCircle, Play, Settings, Share2, Sparkles, Star, Volume2, X, Youtube } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Gamepad2, MessageCircle, Play, PlayCircle, Settings, Share2, Sparkles, Star, Volume2, X, Youtube } from "lucide-react";
 import {
   CARRERA_BY_ID,
   FINANCIAMIENTO,
@@ -33,6 +33,7 @@ import { AreaIcon, Btn, Card, Meter, Note, Screen, Tag } from "../ui";
 import { shareCard } from "../share";
 import { validarApodo } from "../nick";
 import { NIVEL_TEXTO } from "../orientador";
+import { useVideos } from "../videos";
 import { FuentesAlcance, IaExplica, IaMercado, IaTarjeta, LeyendaEncaje, primerPorQue, tonoNivel } from "./iaview";
 
 export const askRumbi = (text: string, careerId?: string) => window.dispatchEvent(new CustomEvent("rumbi-ask", { detail: { text, careerId } }));
@@ -82,6 +83,7 @@ const startSimulation = (set: ReturnType<typeof useApp>["set"], go: ReturnType<t
 };
 
 function RumboCard({ x, i }: { x: Scored; i: number }) {
+  const tieneVideo = useVideos().has(x.c.id);
   const { s, set, go, profile, iaOf } = useApp();
   const ia = iaOf(x.c.id);
   const e = explain(x.c, profile);
@@ -113,10 +115,20 @@ function RumboCard({ x, i }: { x: Scored; i: number }) {
           <div className="mt-1.5 flex flex-wrap gap-1.5">{h.manejaras.map((m) => <Tag key={m}>{m}</Tag>)}</div>
         </div>
       )}
-      <div className="rumbo-card-actions mt-4 grid grid-cols-2 gap-2">
-        <Btn small onClick={() => openDetail(set, go, x.c.id)}>Ver todo</Btn>
-        <button className="rumbo-simulation" onClick={() => startSimulation(set, go, x.c.id)}><Gamepad2 size={18} aria-hidden />Simulación</button>
-      </div>
+      {tieneVideo ? (
+        <div className="rumbo-card-actions mt-4 grid gap-2">
+          <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-magenta px-4 text-base font-extrabold text-white" onClick={() => { set({ sel: x.c.id }); go("explorar"); }}>
+            <PlayCircle size={22} aria-hidden />Ver video guía y reto
+          </button>
+          <p className="text-center text-xs font-semibold text-ink2">1 minuto · 3 niveles</p>
+          <button className="min-h-11 text-center text-sm font-bold text-ink2 underline" onClick={() => openDetail(set, go, x.c.id)}>Ver ficha completa</button>
+        </div>
+      ) : (
+        <div className="rumbo-card-actions mt-4 grid grid-cols-2 gap-2">
+          <Btn small onClick={() => openDetail(set, go, x.c.id)}>Ver todo</Btn>
+          <button className="rumbo-simulation" onClick={() => startSimulation(set, go, x.c.id)}><Gamepad2 size={18} aria-hidden />Simulación</button>
+        </div>
+      )}
     </motion.li>
   );
 }

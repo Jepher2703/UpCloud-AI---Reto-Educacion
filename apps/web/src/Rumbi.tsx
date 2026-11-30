@@ -30,7 +30,7 @@ export function Rumbi() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  const careerId = s.screen === "detail" ? s.sel : s.screen === "sim" ? (s.sim?.id ?? null) : null;
+  const careerId = s.screen === "detail" || s.screen === "explorar" ? s.sel : s.screen === "sim" ? (s.sim?.id ?? null) : null;
 
   const ask = useCallback(
     async (q: string, intent?: QuickIntent, ctxId?: string | null) => {

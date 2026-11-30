@@ -6,12 +6,13 @@ import { Conversa } from "./screens/conversa";
 import { Detail, Results, Sim } from "./screens/results";
 import { Familia } from "./screens/family";
 import { Becas } from "./screens/becas";
+import { Explorar } from "./screens/explorar";
 import { Rumbi } from "./Rumbi";
 import { Carreras } from "./screens/carreras";
 
 const VIEWS: Record<Screen, () => React.ReactNode> = {
   welcome: Welcome, conversa: Conversa, guide: Guide, results: Results, carreras: Carreras, detail: Detail,
-  sim: Sim, familia: Familia, becas: Becas,
+  sim: Sim, familia: Familia, becas: Becas, explorar: Explorar,
 };
 
 const TABS: { id: Screen; label: string; Icon: typeof Compass; match: Screen[] }[] = [
