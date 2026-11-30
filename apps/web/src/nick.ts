@@ -14,11 +14,11 @@ const CONTIENE = [
   "porn", "sexo", "sexual", "sexy", "xxx", "puta", "puto", "mierda", "carajo", "verga", "pija", "chocha", "coño",
   "follar", "culear", "chupa", "mamada", "mamar", "masturb", "orgasm", "erotic", "desnud", "tetas", "nalgas", "pervert",
   "violar", "violador", "pedofil", "pedo", "cabron", "pendejo", "huevon", "weon", "imbecil", "idiota", "estupid", "maldit", "gilipollas",
-  "marica", "maricon", "negro", "terruco", "terrorist", "nazi", "hitler", "asesin", "matar", "suicid",
+  "muerte", "muerto", "muerta", "morir", "cadaver", "sangre", "sangri", "diablo", "satan", "demonio", "infierno", "zombi", "calavera", "asesin", "matar", "odiar", "cortar", "ahorcar", "suicid", "autolesion", "anorex", "bulim", "basura", "inutil", "perdedor", "loser", "estupid", "tarado", "retard", "psicopata", "sicario", "narco", "pistola", "terror", "kill", "death", "devil", "gore", "marica", "maricon", "negro", "terruco", "terrorist", "nazi", "hitler", "asesin", "matar", "suicid",
   "droga", "cocaina", "marihuana", "porro", "fumon", "fuck", "shit", "bitch", "pussy", "nigg", "cunt", "whore", "slut", "rape",
 ];
 // Se bloquean solo si el apodo es exactamente eso (para no vetar nombres como Penélope o Armando).
-const EXACTO = ["concha", "dick", "coger", "pene", "culo", "ano", "sexo", "teta", "tetas", "zorra", "perra", "bobo", "tonto", "mrd", "ptm", "ctm", "csm", "hdp", "gay", "trolo", "mongol", "retrasado", "caca", "pipi", "polla", "pito", "pico", "cola"];
+const EXACTO = ["mata", "dolor", "gordo", "gorda", "flaco", "flaca", "feo", "fea", "hell", "tumba", "odio", "bomba", "dead", "mafia", "concha", "dick", "coger", "pene", "culo", "ano", "sexo", "teta", "tetas", "zorra", "perra", "bobo", "tonto", "mrd", "ptm", "ctm", "csm", "hdp", "gay", "trolo", "mongol", "retrasado", "caca", "pipi", "polla", "pito", "pico", "cola"];
 
 export type ResultadoApodo = { ok: true; valor: string } | { ok: false; motivo: string };
 
