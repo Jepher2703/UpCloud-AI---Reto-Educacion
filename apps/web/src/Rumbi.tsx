@@ -11,10 +11,25 @@ const RISK = /(suicid|matarme|hacerme daño|no quiero vivir|quitarme la vida|me 
 const CARE =
   "Gracias por contármelo. Lo que sientes importa. Habla hoy con un adulto de confianza o con el orientador de tu colegio. Si sientes que estás en peligro, llama gratis a la Línea 113, opción 5 (Minsa). Aquí sigo cuando quieras hablar de tus estudios.";
 
-async function callApi(body: unknown): Promise<{ reply: string; mode: "ai" | "determinista"; agents?: string[] } | null> {
+const BASE = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_ORIENTADOR_URL ?? "").replace(/\/$/, "");
+
+type ApiReply = { reply: string; mode: "ai" | "determinista"; agents?: string[] };
+
+async function callApi(body: { messages: { role: string; content: string }[]; profile: unknown; currentCareerId: string | null; iaPerfil: unknown }): Promise<ApiReply | null> {
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 15000);
+  const t = setTimeout(() => ctrl.abort(), 20000);
   try {
+    if (BASE) {
+      // Publicado (GitHub Pages): el navegador habla directo con la API de AWS (Bedrock + Guardrails).
+      const ultimo = body.messages[body.messages.length - 1]?.content ?? "";
+      const r = await fetch(`${BASE}/preguntar`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
+        body: JSON.stringify({ pregunta: ultimo, historial: body.messages.slice(-6).map((m) => ({ rol: m.role, texto: m.content })), carrera_id: body.currentCareerId, perfil: body.iaPerfil }),
+      });
+      if (!r.ok) return null;
+      const j = (await r.json()) as { reply?: string; tipo?: string };
+      return j.reply ? { reply: j.reply, mode: "ai", agents: [j.tipo === "apoyo" ? "Cuidado y bienestar" : "Rumbi con IA"] } : null;
+    }
     const r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctrl.signal });
     return r.ok ? await r.json() : null;
   } catch {
@@ -25,11 +40,12 @@ async function callApi(body: unknown): Promise<{ reply: string; mode: "ai" | "de
 }
 
 export function Rumbi() {
-  const { s, set, profile, hasProfile, badge, addXp } = useApp();
+  const { s, set, profile, badge, addXp } = useApp();
   const speak = useVoice();
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const hasEngine = s.demoId !== null || Object.keys(s.w).length > 0;
   const careerId = s.screen === "detail" || s.screen === "explorar" ? s.sel : s.screen === "sim" ? (s.sim?.id ?? null) : null;
 
   const ask = useCallback(
@@ -41,18 +57,19 @@ export function Rumbi() {
       setBusy(true);
       let reply: ChatMsg;
       if (RISK.test(q)) reply = { role: "assistant", content: CARE, mode: "determinista", agents: ["Cuidado y bienestar"] };
-      else if (!hasProfile) reply = { role: "assistant", content: "Primero respondamos mis preguntas (son 3 minutos) y así te explico tus rumbos con datos.", mode: "determinista" };
       else {
-        const api = await callApi({ messages: history.map(({ role, content }) => ({ role, content })), profile, currentCareerId: ctxId ?? careerId, ciudad: s.ciudad, gestion: s.gestion });
+        const api = await callApi({ messages: history.map(({ role, content }) => ({ role, content })), profile, currentCareerId: ctxId ?? careerId, iaPerfil: s.ia.perfil });
         reply = api?.reply
           ? { role: "assistant", content: api.reply, mode: api.mode, agents: api.agents }
-          : { role: "assistant", content: deterministicReply(intent ?? intentOf(q), profile, q), mode: "determinista", agents: ["Respuesta sin conexión"] };
+          : hasEngine
+            ? { role: "assistant", content: deterministicReply(intent ?? intentOf(q), profile, q), mode: "determinista", agents: ["Respuesta sin conexión"] }
+            : { role: "assistant", content: "Ahora no pude conectarme para responderte con detalle. Vuelve a intentarlo en un momento; mientras tanto puedes mirar el catálogo en «Carreras» y las becas en «Oportunidades».", mode: "determinista", agents: ["Sin conexión"] };
       }
       set({ chat: [...history, reply] });
       setBusy(false);
       void speak(reply.content);
     },
-    [s.chat, s.ciudad, s.gestion, set, badge, addXp, hasProfile, profile, careerId, speak],
+    [s.chat, s.ia.perfil, set, badge, addXp, profile, careerId, speak, hasEngine],
   );
 
   useEffect(() => {

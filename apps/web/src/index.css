@@ -280,7 +280,8 @@ body {
 .guide-answer-column { min-width: 0; }
 .guide-footer { margin-top: 24px; }
 .guide-footer > button { width: 100%; }
-.rumbi-launcher { right: 16px; }
+.rumbi-launcher { right: 12px; }
+@media (max-width: 639px) { .rumbi-launcher > span { width: 56px !important; height: 56px !important; } .rumbi-launcher svg, .rumbi-launcher img { max-width: 44px; max-height: 44px; } }
 .rumbo-card, .detail-panels, .guide-question { min-width: 0; }
 .rumbo-card { display: flex; flex-direction: column; }
 .rumbo-card-actions { margin-top: auto; padding-top: 16px; }
