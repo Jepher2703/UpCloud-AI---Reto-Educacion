@@ -204,10 +204,12 @@ def estado_perfil(perfil, turnos_usuario):
         falta.append("tipo_preferido")
     if all(v is None for v in p["notas"].values()):
         falta.append("notas")
-    listo = (intereses_ok and intereses_precisos and turnos_usuario >= 5
-             and p["restricciones"]["presupuesto_mensual"] is not None
+    base = (intereses_ok and intereses_precisos and p["restricciones"]["presupuesto_mensual"] is not None)
+    # Con tipo de camino y preocupaciones ya conocidos basta desde el turno 5/6; si el estudiante no los precisó
+    # (por ejemplo "me da igual", "nada en especial"), no se le insiste: desde el turno 7 ya se puede.
+    listo = (base and turnos_usuario >= 5
              and p["restricciones"]["tipo_preferido"] is not None
-             and (bool(p["preocupaciones"]) or turnos_usuario >= 6)) or turnos_usuario >= 12
+             and (bool(p["preocupaciones"]) or turnos_usuario >= 6)) or (base and turnos_usuario >= 7) or turnos_usuario >= 12
     if n3 >= 2 and turnos_usuario >= 4:
         conf = "alta"
     elif n2 >= 2:
