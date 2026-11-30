@@ -241,7 +241,7 @@ def manejar_chat(body):
     def paquete(tipo, mensaje, estado=None, campo="ninguno"):
         est = estado or schemas.estado_perfil(perfil, turnos)
         return 200, {"tipo": tipo, "mensaje": mensaje, "perfil": perfil, "estado": est,
-                     "sugerencias": SUGERENCIAS.get(campo, []) if tipo == "conversacion" else []}
+                     "sugerencias": ([] if (campo == "intereses" and turnos >= 1) else SUGERENCIAS.get(campo, [])) if tipo == "conversacion" else []}
 
     if hay_crisis(ultimo):
         return paquete("apoyo", prompts.MENSAJE_APOYO)

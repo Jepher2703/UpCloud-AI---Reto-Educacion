@@ -788,5 +788,56 @@ window.RUMBO_PLAYER = { play, pause, seek };
   if (ver === 'reto') { document.getElementById('rcol').scrollIntoView({ block: 'start' }); const s = document.getElementById('start'); s && s.focus({ preventScroll: true }); }
 })();
 </script>
+<!--rumbo-extra-->
+<style id="rumbo-extra-css">
+.colh{justify-content:center;text-align:center}
+.rcol{justify-self:center;margin-inline:auto}
+.xabout{margin-inline:auto;text-align:center}
+.xhead{display:flex;flex-direction:column;align-items:center;text-align:center}
+.xhead .tags{justify-content:center}
+.steps{justify-content:center}
+.rv-listen{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 14px;min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:800 14px var(--f-b);cursor:pointer}
+.rv-listen[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rv-listen:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+</style>
+<script id="rumbo-extra-js">
+// Lectura en voz alta de la descripción de la carrera (voz del navegador). Se detiene al empezar el video.
+(function () {
+  var p = document.querySelector('.xabout');
+  if (!p || !('speechSynthesis' in window)) return;
+  var ss = window.speechSynthesis, hablando = false;
+  var wrap = document.createElement('div');
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'rv-listen'; btn.setAttribute('aria-pressed', 'false');
+  var ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+  function etiqueta() { btn.innerHTML = ICON + (hablando ? 'Detener' : 'Escuchar la descripción'); btn.setAttribute('aria-pressed', hablando ? 'true' : 'false'); }
+  function voz() {
+    var v = ss.getVoices(), pref = ['es-PE', 'es-MX', 'es-US', 'es-CO', 'es-AR', 'es-ES'];
+    for (var i = 0; i < pref.length; i++) for (var j = 0; j < v.length; j++) if (v[j].lang.replace('_', '-') === pref[i]) return v[j];
+    for (var k = 0; k < v.length; k++) if (/^es/i.test(v[k].lang)) return v[k];
+    return null;
+  }
+  function parar() { ss.cancel(); hablando = false; etiqueta(); }
+  function decir() {
+    ss.cancel();
+    var u = new SpeechSynthesisUtterance(p.textContent.trim());
+    u.lang = 'es-PE'; u.rate = 1;
+    var v = voz(); if (v) u.voice = v;
+    u.onstart = function () { hablando = true; etiqueta(); };
+    u.onend = u.onerror = function () { hablando = false; etiqueta(); };
+    ss.speak(u);
+  }
+  btn.addEventListener('click', function () { if (hablando) parar(); else decir(); });
+  wrap.appendChild(btn); p.insertAdjacentElement('afterend', wrap); etiqueta();
+  var narr = document.getElementById('narr');
+  if (narr) narr.addEventListener('play', parar);
+  window.addEventListener('pagehide', function () { ss.cancel(); });
+  // Lee la descripción al entrar, salvo que la app tenga la voz de Rumbi silenciada (?voz=0). Si el navegador lo bloquea, queda el botón.
+  if (new URLSearchParams(location.search).get('voz') !== '0') {
+    var intentar = function () { try { decir(); } catch (e) {} };
+    if (ss.getVoices().length) intentar(); else ss.addEventListener('voiceschanged', function once() { ss.removeEventListener('voiceschanged', once); intentar(); });
+  }
+})();
+</script>
 </body>
 </html>

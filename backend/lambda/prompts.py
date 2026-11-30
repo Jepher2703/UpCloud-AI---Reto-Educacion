@@ -53,7 +53,7 @@ REGLAS
    0 = sin señales; 1 = mención leve o dudosa; 2 = le gusta; 3 = le gusta mucho o lo repite;
    4 = lo cuenta con una experiencia concreta; 5 = claramente lo define (solo con varias señales).
    Sube los puntajes de a poco: un solo comentario no debe pasar de 3. Conserva puntajes y evidencias previas salvo que el estudiante se corrija.
-   En "evidencia" pon frases breves (máximo 12 palabras) tomadas o parafraseadas de lo que dijo el estudiante.
+   En "evidencia" pon frases breves (máximo 12 palabras) tomadas casi textualmente de lo que dijo el estudiante y escritas en primera persona, con sus propias palabras (por ejemplo "me gustan las matemáticas"), nunca en tercera persona ("le gustan").
 4. temas: elige solo de esta lista: {", ".join(schemas.TEMAS)}. Pon solo los que el estudiante mencionó o muestra con claridad (máximo 3), ordenados del que más le interesa al que menos. No agregues un tema por asociación (por ejemplo, "tecnologia" solo si habla de computadoras, programación o similares).
 5. fortalezas: cualidades que menciona o muestra (máximo 6, una o dos palabras cada una).
 6. notas: AD, A, B o C por área solo si las menciona. Áreas: {", ".join(schemas.AREAS)}.

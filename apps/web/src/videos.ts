@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 export interface VideoCarrera { codigo: string; slug: string; nombre: string; duracion: number }
 
 const BASE = (import.meta.env.BASE_URL ?? "/").replace(/\/?$/, "/");
-export const urlVideo = (slug: string, ver?: "reto") => `${BASE}carreras/${slug}/index.html?embed=1${ver ? `&ver=${ver}` : ""}`;
+export const urlVideo = (slug: string, voz = true) => `${BASE}carreras/${slug}/index.html?embed=1${voz ? "" : "&voz=0"}`;
 
 let cache: Map<string, VideoCarrera> | null = null;
 let pendiente: Promise<Map<string, VideoCarrera>> | null = null;
