@@ -31,6 +31,7 @@ import { Mascot, Speech } from "../Mascot";
 import { useVoice } from "../voice";
 import { AreaIcon, Btn, Card, Meter, Note, Screen, Tag } from "../ui";
 import { shareCard } from "../share";
+import { validarApodo } from "../nick";
 import { NIVEL_TEXTO } from "../orientador";
 import { FuentesAlcance, IaExplica, IaMercado, IaTarjeta, LeyendaEncaje, primerPorQue, tonoNivel } from "./iaview";
 
@@ -169,7 +170,7 @@ export function Results() {
       </div>
       <dialog ref={settingsDialog} className="settings-dialog" aria-labelledby="settings-title" onClick={(e) => { if (e.target === e.currentTarget) settingsDialog.current?.close(); }}>
         <header><h2 id="settings-title">Configuración</h2><button aria-label="Cerrar configuración" onClick={() => settingsDialog.current?.close()}><X size={22} aria-hidden /></button></header>
-        <label className="settings-name">Cómo te llamamos<input value={s.nick} maxLength={40} placeholder="Tu nombre o apodo" autoComplete="nickname" onChange={(e) => set({ nick: e.target.value })} /></label>
+        <label className="settings-name">Cómo te llamamos<input value={s.nick} maxLength={14} placeholder="Tu nombre o apodo" autoComplete="nickname" onChange={(e) => { const v = validarApodo(e.target.value); if (v.ok || e.target.value.length < 2 || e.target.value.length < s.nick.length) set({ nick: e.target.value.slice(0, 14) }); }} /></label>
         <div className="settings-voice"><span>Leer mensajes en voz alta</span><button role="switch" aria-checked={s.voiceOn} aria-label="Leer mensajes en voz alta" onClick={() => { if (s.voiceOn) window.speechSynthesis?.cancel(); set({ voiceOn: !s.voiceOn, speaking: false }); }}><span /></button></div>
         <button className="settings-answers" onClick={() => { settingsDialog.current?.close(); go("conversa"); }}><span><b>Actualizar mis respuestas</b><small>Vuelve a la conversación con lo que ya me contaste.</small></span><ArrowRight size={20} aria-hidden /></button>
         <button className="settings-answers" onClick={() => { settingsDialog.current?.close(); restart(); }}><span><b>Empezar de cero</b><small>Borra la conversación y empieza otra vez.</small></span><ArrowRight size={20} aria-hidden /></button>
