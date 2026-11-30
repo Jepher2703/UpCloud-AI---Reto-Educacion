@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { apodoSeguro, validarApodo } from "./nick";
 import { CARRERAS, CARRERA_BY_ID, CURSOS, PERFILES, buildProfile, profileFromDemo, recommend, type Concern, type Gestion, type Pref, type Profile, type Recommendation } from "@rumbo/engine";
 
 import { NIVEL_PUNTAJE, type IaEstado, type IaMsg, type IaRec, type IaResultado } from "./orientador";
@@ -104,7 +105,7 @@ const initial: State = {
 function loadSaved(): Partial<State> {
   try {
     const j = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    return j ? { nick: j.nick ?? "", xp: j.xp ?? 0, badges: j.badges ?? [], fav: j.fav ?? [], voiceOn: j.voiceOn ?? true, routeTasks: Array.isArray(j.routeTasks) ? j.routeTasks.filter((x: unknown) => typeof x === "string") : [] } : {};
+    return j ? { nick: apodoSeguro(typeof j.nick === "string" ? j.nick : ""), xp: j.xp ?? 0, badges: j.badges ?? [], fav: j.fav ?? [], voiceOn: j.voiceOn ?? true, routeTasks: Array.isArray(j.routeTasks) ? j.routeTasks.filter((x: unknown) => typeof x === "string") : [] } : {};
   } catch {
     return {};
   }
