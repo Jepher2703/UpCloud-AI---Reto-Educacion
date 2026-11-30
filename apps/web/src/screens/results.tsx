@@ -117,7 +117,7 @@ function RumboCard({ x, i }: { x: Scored; i: number }) {
       )}
       {tieneVideo ? (
         <div className="rumbo-card-actions mt-4 grid gap-2">
-          <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-magenta px-4 text-base font-extrabold text-white" onClick={() => { set({ sel: x.c.id }); go("explorar"); }}>
+          <button className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-magenta px-4 text-base font-extrabold text-white" onClick={() => { set({ sel: x.c.id, videoOrigin: "results" }); go("explorar"); }}>
             <PlayCircle size={22} aria-hidden />Ver video guía y reto
           </button>
           <p className="text-center text-xs font-semibold text-ink2">1 minuto · 3 niveles</p>
@@ -147,7 +147,10 @@ export function Results() {
     <Screen>
       <div className="flex items-center justify-between">
         <h1 className="text-[30px] font-extrabold">Tus 3 rumbos</h1>
+        <div className="flex items-center gap-2">
+          <span className="inline-flex min-h-9 items-center gap-1 rounded-full border-2 border-line bg-white px-3 text-sm font-bold" title="Ganas puntos al conversar, explorar y resolver retos" aria-label={`${s.xp} puntos y ${s.badges.length} insignias`}><Star size={16} className="fill-sol" aria-hidden />{s.xp} pts · {s.badges.length} {s.badges.length === 1 ? "insignia" : "insignias"}</span>
         <button className="settings-trigger" aria-label="Configuración" onClick={() => settingsDialog.current?.showModal()}><Settings size={22} aria-hidden /></button>
+        </div>
       </div>
       <div className="results-intro">
         <Mascot size={44} mood="happy" talking={s.speaking} />
@@ -200,6 +203,7 @@ const TABS = [
 export function Detail() {
   const { s, set, go, profile, iaOf } = useApp();
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const tieneVideo = useVideos().has(s.sel ?? "");
   const c = s.sel ? CARRERA_BY_ID[s.sel] : undefined;
   if (!c) return null;
   const score = scoreOne(c, profile);
@@ -214,6 +218,7 @@ export function Detail() {
         <Tag tone={c.tipo === "U" ? "magenta" : "lago"}>{c.tipo === "U" ? "Universidad" : "Instituto"}</Tag>
         <Tag>{c.dur} años</Tag>
       </div>
+      {tieneVideo && <button className="mt-4 sm:max-w-sm flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-magenta px-4 text-base font-extrabold text-white" onClick={() => { set({ sel: c.id, videoOrigin: "detail" }); go("explorar"); }}><PlayCircle size={22} aria-hidden />Ver video guía y reto</button>}
       <div className="mt-3">{ia ? <Tag tone="lago">{NIVEL_TEXTO[ia.nivel_ajuste]}</Tag> : <Meter value={score} label={`Afinidad ${afinidad(score)}`} tone="magenta" />}</div>
 
       <div className="career-detail-workspace">

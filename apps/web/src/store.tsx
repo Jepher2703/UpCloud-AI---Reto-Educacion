@@ -56,6 +56,7 @@ export interface State {
   badges: BadgeId[];
   sel: string | null;
   detailOrigin: "results" | "carreras";
+  videoOrigin: "results" | "carreras" | "detail";
   routeTasks: string[];
   catalog: { query: string; area: string; page: number };
   tab: "resumen" | "plata";
@@ -90,6 +91,7 @@ const initial: State = {
   badges: [],
   sel: null,
   detailOrigin: "results",
+  videoOrigin: "results",
   routeTasks: [],
   catalog: { query: "", area: "", page: 1 },
   tab: "resumen",

@@ -33,13 +33,14 @@ export function Explorar() {
     return () => window.removeEventListener("message", onMsg);
   }, [id, set, addXp, badge]);
 
-  const volver = () => go("results");
+  const volver = () => go(s.videoOrigin);
+  const etiqueta = s.videoOrigin === "carreras" ? "Todas las carreras" : s.videoOrigin === "detail" ? "Ficha de la carrera" : "Tus 3 rumbos";
 
   return (
     <main className="explorar-screen flex h-dvh flex-col bg-white">
       <div className="flex shrink-0 items-center gap-3 border-b-2 border-line px-3 py-2 safe-top">
         <button onClick={volver} className="inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-line bg-white px-4 text-sm font-bold">
-          <ArrowLeft size={18} aria-hidden />Tus 3 rumbos
+          <ArrowLeft size={18} aria-hidden />{etiqueta}
         </button>
         <p className="min-w-0 truncate text-sm font-semibold text-ink2">{carrera?.nombre ?? ""}</p>
       </div>

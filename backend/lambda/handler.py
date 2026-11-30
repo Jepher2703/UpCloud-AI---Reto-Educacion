@@ -415,6 +415,83 @@ def manejar_recomendar(body):
     }
 
 
+
+# ----------------------------------------------------------------------------- /preguntar (chat flotante de Rumbi)
+def _ficha_texto(c):
+    m = matching.mercado(c)
+    ing1 = m.get("ingreso_primer_anio")
+    ing2 = m.get("ingreso_egresados_2018_2022")
+    partes = [
+        "%s (%s, %s, %s años)" % (c["nombre"], c["id"], c["tipo"], c["duracion_anios"]),
+        "pensión mensual de referencia: S/ %s a S/ %s" % (c["pension_mensual_min_soles_ref"], c["pension_mensual_max_soles_ref"]),
+        "requisitos: %s" % c.get("requisitos"),
+        "salidas: %s" % "; ".join(c["salidas"]),
+    ]
+    if ing1:
+        partes.append("ingreso mensual primer año (MTPE): promedio S/ %s, rango S/ %s a S/ %s" % (ing1["promedio"], ing1["p10"], ing1["p90"]))
+    if ing2:
+        partes.append("ingreso mensual egresados 2018-2022: promedio S/ %s, rango S/ %s a S/ %s" % (ing2["promedio"], ing2["p10"], ing2["p90"]))
+    partes.append("demanda: %s" % m["demanda_texto"])
+    if m.get("nota"):
+        partes.append("nota: %s" % m["nota"])
+    return " | ".join(str(x) for x in partes)
+
+
+def _carreras_mencionadas(pregunta, carrera_id):
+    d = matching.cargar()
+    q = _sin_acentos(pregunta)
+    hallados = []
+    if carrera_id and carrera_id in d["por_id"]:
+        hallados.append(d["por_id"][carrera_id])
+    for c in d["carreras"]:
+        nombre = _sin_acentos(c["nombre"])
+        sin_pref = re.sub(r"^(ingenieria de |ingenieria |licenciatura en |tecnico en |tecnica en )", "", nombre)
+        if c not in hallados and (nombre in q or (len(sin_pref) >= 5 and sin_pref in q)):
+            hallados.append(c)
+    return hallados[:3]
+
+
+def manejar_preguntar(body):
+    pregunta = redactar(str(body.get("pregunta") or "").strip())[:MAX_CHARS]
+    if not pregunta:
+        return 400, {"error": "pregunta_vacia"}
+    if hay_crisis(pregunta):
+        return 200, {"tipo": "apoyo", "reply": prompts.MENSAJE_APOYO}
+    g = revisar(pregunta, "INPUT")
+    if g["bloqueado"]:
+        return 200, {"tipo": "bloqueado", "reply": g["mensaje"]}
+    d = matching.cargar()
+    cid = str(body.get("carrera_id") or "")[:8]
+    mencion = _carreras_mencionadas(pregunta, cid)
+    if mencion:
+        contexto = "\n".join("- " + _ficha_texto(c) for c in mencion)
+    else:
+        contexto = "\n".join("- %s: %s, %s años, pensión S/ %s a %s" % (c["nombre"], c["tipo"], c["duracion_anios"], c["pension_mensual_min_soles_ref"], c["pension_mensual_max_soles_ref"]) for c in d["carreras"])
+    perfil = schemas.normalizar_perfil(body.get("perfil")) if body.get("perfil") else None
+    resumen = ""
+    if perfil:
+        top = sorted(schemas.LETRAS, key=lambda l: -perfil["riasec"][l]["puntaje"])[:2]
+        resumen = "intereses destacados " + ", ".join(top) + "; temas: " + ", ".join(perfil.get("temas") or [])
+    hist = limpiar_historial(body.get("historial"))[-6:]
+    if not hist or hist[-1]["role"] != "user" or hist[-1]["content"][0]["text"] != pregunta:
+        hist = [{"role": "user", "content": [{"text": pregunta}]}]
+    if hist[0]["role"] != "user":
+        hist = hist[1:]
+    r = converse(
+        modelId=MODEL_ID,
+        system=[{"text": prompts.system_pregunta(contexto, resumen)}],
+        messages=hist,
+        inferenceConfig={"maxTokens": 450, "temperature": 0.4},
+    )
+    texto = "".join(b.get("text", "") for b in r["output"]["message"]["content"] if "text" in b).strip()
+    if not texto:
+        return 200, {"tipo": "conversacion", "reply": prompts.MENSAJE_BLOQUEADO_POR_DEFECTO}
+    go = revisar(texto, "OUTPUT")
+    if go["bloqueado"]:
+        return 200, {"tipo": "bloqueado", "reply": go["mensaje"]}
+    limpio = quitar_frases(re.sub(r"\*+", "", go["texto"]), _RE_ESTADISTICA)
+    return 200, {"tipo": "conversacion", "reply": limpio or SEGUIR, "carreras": [c["id"] for c in mencion]}
+
 # ----------------------------------------------------------------------------- entrada de Lambda
 def lambda_handler(event, context=None):
     try:
@@ -442,6 +519,8 @@ def lambda_handler(event, context=None):
             codigo, cuerpo = manejar_chat(body)
         elif ruta.endswith("/recomendar"):
             codigo, cuerpo = manejar_recomendar(body)
+        elif ruta.endswith("/preguntar"):
+            codigo, cuerpo = manejar_preguntar(body)
         else:
             return responder_http(404, {"error": "ruta_no_encontrada"})
         return responder_http(codigo, cuerpo)

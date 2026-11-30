@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CARRERAS, QUE_HARAS } from "@rumbo/engine";
-import { ArrowLeft, ArrowRight, Search, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, PlayCircle, Search, Star } from "lucide-react";
+import { useVideos } from "../videos";
 import { useApp } from "../store";
 import { AreaIcon, Screen, Tag } from "../ui";
 
@@ -15,6 +16,7 @@ const accents: Record<string, string> = {
 
 export function Carreras() {
   const { s, set, go } = useApp();
+  const videos = useVideos();
   const { query, area, page } = s.catalog;
   const [pageSize, setPageSize] = useState(catalogPageSize);
   useEffect(() => {
@@ -53,6 +55,7 @@ export function Carreras() {
             <h2 className="mt-1 text-2xl font-extrabold leading-tight">{c.nombre}</h2>
             <div className="career-card-tags flex flex-wrap gap-2"><Tag tone={c.tipo === "U" ? "magenta" : "lago"}>{c.tipo === "U" ? "Universidad" : "Instituto"}</Tag><Tag>{c.dur} años</Tag></div>
             {QUE_HARAS[c.id] && <p className="career-card-description text-[15px] text-ink2">{QUE_HARAS[c.id]!.haras.join(" · ")}</p>}
+            {videos.has(c.id) && <button className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-magenta px-4 text-base font-extrabold text-white" onClick={() => { set({ sel: c.id, videoOrigin: "carreras" }); go("explorar"); }}><PlayCircle size={22} aria-hidden />Ver video guía y reto</button>}
             <button className="career-explore" onClick={() => { set({ sel: c.id, tab: "resumen", detailOrigin: "carreras" }); go("detail"); }}>Explorar carrera<ArrowRight size={18} aria-hidden /></button>
           </li>;
         })}
