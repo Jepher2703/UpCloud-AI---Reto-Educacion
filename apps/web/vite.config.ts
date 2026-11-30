@@ -24,7 +24,7 @@ export default defineConfig({
         start_url: base,
         icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
       },
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,woff2}"], navigateFallbackDenylist: [/^\/api/] },
+      workbox: { globPatterns: ["**/*.{js,css,html,svg,woff2}"], globIgnores: ["carreras/**"], navigateFallbackDenylist: [/^\/api/, /\/carreras\//] },
     }),
   ],
   server: { proxy: { "/api": "http://localhost:8787" } },
