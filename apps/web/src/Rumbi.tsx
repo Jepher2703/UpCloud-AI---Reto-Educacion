@@ -76,7 +76,7 @@ export function Rumbi() {
 
   if (s.screen === "welcome" || s.screen === "guide" || s.screen === "conversa") return null;
   const ctxName = careerId ? CARRERA_BY_ID[careerId]?.nombre : null;
-  const withNav = ["results", "carreras", "detail", "familia", "becas", "ruta"].includes(s.screen);
+  const withNav = ["results", "carreras", "detail", "familia", "becas"].includes(s.screen);
   const close = () => {
     stopVoice();
     set({ chatOpen: false, speaking: false });

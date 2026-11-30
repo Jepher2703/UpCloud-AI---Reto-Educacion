@@ -25,6 +25,7 @@ export function Welcome() {
   const { s, set, go, useDemo } = useApp();
   const demoDialog = useRef<HTMLDialogElement>(null);
   const start = () => {
+    if (s.ia.hist.length > 0) { go("conversa"); return; }
     set({ w: {}, idx: 0, step: 0, demoId: null, chat: [], bonus: {}, ia: { hist: [], perfil: null, estado: null, sugerencias: [], rec: null, busy: false, error: null } });
     go("conversa");
   };
@@ -62,7 +63,8 @@ export function Welcome() {
             <label htmlFor="nick">¿Cómo quieres que te llame Rumbi?</label>
             <input id="nick" aria-describedby="nick-hint" maxLength={14} autoComplete="off" value={s.nick} onChange={(e) => set({ nick: e.target.value })} placeholder="Tu apodo" />
             <p id="nick-hint">Puede ser inventado. También puedes dejarlo vacío.</p>
-            <Btn type="submit">Descubrir mis rumbos<ArrowRight size={20} aria-hidden /></Btn>
+            <Btn type="submit">{s.ia.hist.length > 0 ? "Seguir mi conversación" : "Descubrir mis rumbos"}<ArrowRight size={20} aria-hidden /></Btn>
+            {s.ia.hist.length > 0 && <button type="button" className="mt-2 w-full text-center text-sm text-ink2 underline" onClick={() => { set({ w: {}, idx: 0, step: 0, demoId: null, chat: [], bonus: {}, ia: { hist: [], perfil: null, estado: null, sugerencias: [], rec: null, busy: false, error: null } }); go("conversa"); }}>Empezar de cero</button>}
           </form>
           <p className="welcome-time"><Clock3 size={15} aria-hidden />Unos 3 minutos<span aria-hidden>·</span>Sin crear una cuenta</p>
           <div className="welcome-demo"><p>¿Solo quieres conocer cómo funciona?</p><button onClick={() => demoDialog.current?.showModal()}>Ver un ejemplo<ArrowRight size={16} aria-hidden /></button></div>

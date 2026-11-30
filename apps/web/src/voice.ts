@@ -51,7 +51,7 @@ export function useVoice() {
             await a.play();
             return;
           }
-          if (r.status === 204) elevenAvailable = false;
+          if (r.status !== 200) elevenAvailable = false;
         } catch {
           elevenAvailable = false;
         }

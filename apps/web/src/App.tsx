@@ -1,22 +1,23 @@
 import { AnimatePresence, motion } from "motion/react";
-import { BookOpen, Compass, Map, Users } from "lucide-react";
+import { Award, BookOpen, Compass, Users } from "lucide-react";
 import { useApp, type Screen } from "./store";
 import { Guide, Welcome } from "./screens/onboarding";
 import { Conversa } from "./screens/conversa";
 import { Detail, Results, Sim } from "./screens/results";
-import { Becas, Familia, Ruta } from "./screens/family";
+import { Familia } from "./screens/family";
+import { Becas } from "./screens/becas";
 import { Rumbi } from "./Rumbi";
 import { Carreras } from "./screens/carreras";
 
 const VIEWS: Record<Screen, () => React.ReactNode> = {
   welcome: Welcome, conversa: Conversa, guide: Guide, results: Results, carreras: Carreras, detail: Detail,
-  sim: Sim, familia: Familia, becas: Becas, ruta: Ruta,
+  sim: Sim, familia: Familia, becas: Becas,
 };
 
 const TABS: { id: Screen; label: string; Icon: typeof Compass; match: Screen[] }[] = [
   { id: "results", label: "Rumbos", Icon: Compass, match: ["results", "detail"] },
-  { id: "familia", label: "Familia", Icon: Users, match: ["familia", "becas"] },
-  { id: "ruta", label: "Ruta", Icon: Map, match: ["ruta"] },
+  { id: "familia", label: "Familia", Icon: Users, match: ["familia"] },
+  { id: "becas", label: "Oportunidades", Icon: Award, match: ["becas"] },
   { id: "carreras", label: "Carreras", Icon: BookOpen, match: ["carreras"] },
 ];
 
@@ -32,7 +33,7 @@ export default function App() {
       <div id="contenido" className={`app-shell ${showNav ? "app-shell--nav app-shell--wide" : ""} ${showWelcome ? "app-shell--welcome" : ""} ${s.screen === "guide" || s.screen === "conversa" ? "app-shell--guide" : ""}`}>{needsProfile && !hasProfile ? <Welcome /> : <View />}</div>
       {showNav && (
         <nav aria-label="Secciones" className="app-nav safe-bottom">
-          <div className="app-nav-brand"><Compass size={28} aria-hidden /><span>rumbo<span className="block font-body text-xs font-medium text-ink2">Encuentra tu camino</span></span></div>
+          <div className="app-nav-brand"><Compass size={28} aria-hidden /><span>rumbo<span className="block font-body text-xs font-medium text-ink2">Orienta, no decide</span></span></div>
           {TABS.map(({ id, label, Icon, match }) => {
             const on = s.screen === "detail" ? id === s.detailOrigin : match.includes(s.screen);
             return (

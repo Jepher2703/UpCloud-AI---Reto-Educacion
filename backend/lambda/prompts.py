@@ -76,6 +76,13 @@ _PREGUNTAS = {
     "intereses": ("Descubrir qué actividades disfruta. Haz UNA pregunta concreta y fácil de responder "
                   "(por ejemplo, elegir entre dos actividades para un sábado libre, o contar algo que hizo "
                   "y le hizo perder la noción del tiempo). No preguntes 'qué carrera quieres'."),
+    "detalle_intereses": ("Lo que contó es amplio (por ejemplo 'me gustan las matemáticas' o 'me gusta la tecnología') y no alcanza para orientarlo bien. "
+                          "Profundiza como en un juego de adivinanza: reacciona a lo que dijo y pregunta UNA cosa concreta para precisar, "
+                          "ofreciéndole dos o tres opciones para elegir (por ejemplo, si le gusta más resolver problemas, ver para qué sirve, "
+                          "crear algo con eso, o explicárselo a otros), o pídele un ejemplo de algo que hizo y disfrutó. No nombres carreras."),
+    "profundizar": ("Ya tienes lo básico, pero conviene conocerlo un poco más antes de mostrar opciones. Haz UNA pregunta de elegir entre dos "
+                    "actividades o situaciones opuestas (por ejemplo, trabajar con personas o con máquinas, algo estructurado o libre) para afinar. "
+                    "No nombres carreras."),
     "presupuesto": ("Preguntar con tacto cuánto podría pagar su familia al mes por la pensión (aproximado). "
                     "Aclara que es solo para mostrar opciones realistas, que puede responder 'no sé' y que existen opciones públicas."),
     "preocupaciones": ("Preguntar qué le preocupa de elegir carrera (el costo, que sea muy difícil, lo que opine su familia, "
@@ -93,10 +100,10 @@ _PREGUNTAS = {
 def campo_a_preguntar(estado):
     if estado["listo_para_recomendar"]:
         return "listo"
-    for c in ("intereses", "presupuesto", "preocupaciones", "tipo_preferido", "notas"):
+    for c in ("intereses", "detalle_intereses", "presupuesto", "preocupaciones", "tipo_preferido", "notas"):
         if c in estado["campos_faltantes"]:
             return c
-    return "ninguno"
+    return "profundizar" if estado.get("turnos", 0) < 5 else "ninguno"
 
 
 def system_conversacion(perfil, estado, campo):

@@ -217,6 +217,8 @@ def responder_conversacion(perfil, estado, campo, msgs):
 SUGERENCIAS = {
     "intereses": ["Armar o arreglar cosas", "Investigar y resolver problemas", "Dibujar o crear algo",
                   "Ayudar a otras personas", "Liderar o vender ideas", "Organizar y llevar cuentas"],
+    "detalle_intereses": [],
+    "profundizar": ["Trabajar con personas", "Trabajar con máquinas o cosas", "Algo muy ordenado", "Algo más libre y creativo"],
     "presupuesto": ["Hasta S/ 300 al mes", "Entre S/ 300 y S/ 800", "Entre S/ 800 y S/ 1,500",
                     "Más de S/ 1,500", "No lo sé"],
     "preocupaciones": ["El costo", "Que sea muy difícil", "Lo que opine mi familia",
