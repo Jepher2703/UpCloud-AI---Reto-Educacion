@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, ExternalLink, Gamepad2, MessageCircle, Play, PlayCircle, Settings, Share2, Sparkles, Star, Volume2, X, Youtube } from "lucide-react";
+import { ArrowLeft, ArrowRight, ExternalLink, Gamepad2, MessageCircle, PlayCircle, Settings, Share2, Sparkles, Star, Volume2, X, Youtube } from "lucide-react";
 import {
   CARRERA_BY_ID,
   FINANCIAMIENTO,
@@ -231,15 +231,7 @@ export function Detail() {
         {s.tab === "plata" && (ia ? <><IaMercado r={ia} res={s.ia.rec} /><Becas3 /></> : <Plata c={c} />)}
       </div>
       </div>
-      <aside className="career-detail-companion" aria-label="Experimenta y descubre la carrera">
-        <section className="career-experience" aria-labelledby="career-experience-title">
-          <div className="experience-eyebrow"><Gamepad2 size={19} aria-hidden />Experiencia interactiva</div>
-          <div className="experience-preview" aria-hidden="true"><span className="experience-spark"><Sparkles size={22} /></span><div className="experience-orbit"><span className="experience-area-icon"><AreaIcon area={c.area} size={48} /></span></div><div className="experience-preview-steps"><span>Observa</span><ArrowRight size={14} /><span>Decide</span><ArrowRight size={14} /><span>Descubre</span></div></div>
-          <h2 id="career-experience-title">Vive un día en <span>{c.nombre}</span></h2>
-          <p>Prueba situaciones de {c.area.toLocaleLowerCase("es")} y descubre cómo te sientes al tomar decisiones.</p>
-          <div className="experience-meta"><Gamepad2 size={16} aria-hidden /><span>{(SIM[c.area] ?? []).length} situaciones · Tú decides</span></div>
-          <Btn onClick={() => startSimulation(set, go, c.id)}><Play size={20} aria-hidden />Comenzar experiencia<ArrowRight size={19} aria-hidden /></Btn>
-        </section>
+      <aside className="career-detail-companion" aria-label="Recursos de la carrera">
         <div className="career-detail-resources">
           <section className="career-video"><span className="career-resource-icon"><Youtube size={24} aria-hidden /></span><div><h2>Conoce la carrera en video</h2><p>Explora experiencias y actividades de esta profesión.</p><a href={youtubeSearch(c)} target="_blank" rel="noopener noreferrer">Buscar en YouTube<ExternalLink size={16} aria-hidden /></a></div></section>
           <section className="career-questions"><div className="career-questions-heading"><MessageCircle size={23} aria-hidden /><h2>Resuelve tus dudas con Rumbi</h2></div><p>¿Qué más te gustaría saber de esta carrera?</p><div>{["¿Qué es lo más difícil?", "¿Cómo sé si me gustaría?", "¿Qué puedo practicar desde el colegio?"].map((question) => <button key={question} onClick={() => askRumbi(`Sobre ${c.nombre}: ${question}`, c.id)}>{question}<ArrowRight size={16} aria-hidden /></button>)}</div></section>

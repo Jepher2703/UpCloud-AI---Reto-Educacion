@@ -4,7 +4,8 @@ import { useApp } from "../store";
 import { Card, Note, Screen, Tag } from "../ui";
 import { ALCANCE } from "../becas";
 
-const nombreTipo = (t: string) => (t === "U" ? "universidad" : "instituto");
+/** Ayudas para quien ya está matriculado: no sirven para el ingreso. */
+const YA_ESTUDIANDO = ["F02", "F03"];
 
 /** Oportunidades: qué becas y créditos existen y a qué carreras y tipos de estudio aplican. */
 export function Becas() {
@@ -19,20 +20,24 @@ export function Becas() {
       <section className="mt-5" aria-labelledby="para-tus-rumbos">
         <h2 id="para-tus-rumbos" className="text-2xl font-extrabold">Para tus rumbos</h2>
         <div className="scholarship-grid mt-3 grid gap-3">
-          {rec.top.map(({ c }) => {
-            const ok = Object.entries(ALCANCE).filter(([, a]) => a.tipos.includes(c.tipo as "U" | "T"));
-            const generales = ok.filter(([, a]) => !a.especifica).map(([id]) => id);
+          {(["U", "T"] as const).map((tipo) => {
+            const carreras = rec.top.map(({ c }) => c).filter((c) => c.tipo === tipo);
+            if (!carreras.length) return null;
+            const ok = Object.entries(ALCANCE).filter(([, a]) => a.tipos.includes(tipo));
+            const ingreso = ok.filter(([id, a]) => !a.especifica && !YA_ESTUDIANDO.includes(id)).map(([id]) => id);
             const especificas = ok.filter(([, a]) => a.especifica).map(([id]) => id);
-            const no = Object.entries(ALCANCE).filter(([, a]) => !a.tipos.includes(c.tipo as "U" | "T")).map(([id]) => id);
+            const despues = ok.filter(([id]) => YA_ESTUDIANDO.includes(id)).map(([id]) => id);
             return (
-              <Card key={c.id}>
-                <h3 className="flex flex-wrap items-center gap-2 text-xl font-extrabold">{c.nombre}<Tag tone={c.tipo === "U" ? "magenta" : "lago"}>{c.tipo === "U" ? "Universidad" : "Instituto"}</Tag></h3>
-                <p className="mt-2 font-bold">Podrían servirte:</p>
-                <ul className="mt-1 list-disc space-y-0.5 pl-5">{generales.map((id) => <li key={id}><b>{nombreBeca(id)}</b>: {ALCANCE[id]!.corto}</li>)}</ul>
-                {especificas.length > 0 && <><p className="mt-2 font-bold">Solo en una universidad concreta:</p>
+              <Card key={tipo}>
+                <h3 className="flex flex-wrap items-center gap-2 text-xl font-extrabold"><Tag tone={tipo === "U" ? "magenta" : "lago"}>{tipo === "U" ? "Universidad" : "Instituto"}</Tag></h3>
+                <p className="mt-2 text-sm text-ink2">Tus rumbos de este tipo: <b>{carreras.map((c) => c.nombre).join(", ")}</b>.</p>
+                <p className="mt-3 font-bold">Para empezar a estudiar:</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5">{ingreso.map((id) => <li key={id}><b>{nombreBeca(id)}</b>: {ALCANCE[id]!.corto}</li>)}</ul>
+                {especificas.length > 0 && <><p className="mt-3 font-bold">Solo en una universidad concreta:</p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-5">{especificas.map((id) => <li key={id}><b>{nombreBeca(id)}</b>: {ALCANCE[id]!.corto}</li>)}</ul></>}
-                {no.length > 0 && <p className="mt-2 text-sm text-ink2">No aplican a {nombreTipo(c.tipo)}: {no.map(nombreBeca).join(", ")}.</p>}
-                <p className="mt-2 text-sm text-ink2">Digo «podrían» porque además deben cumplirse los requisitos de cada una y que tu programa esté en su lista.</p>
+                {despues.length > 0 && <><p className="mt-3 font-bold">Para cuando ya estés estudiando:</p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5">{despues.map((id) => <li key={id}><b>{nombreBeca(id)}</b>: {ALCANCE[id]!.corto}</li>)}</ul></>}
+                <p className="mt-3 text-sm text-ink2">Digo «podrían» porque además deben cumplirse los requisitos de cada una y que tu programa esté en su lista.</p>
               </Card>
             );
           })}
