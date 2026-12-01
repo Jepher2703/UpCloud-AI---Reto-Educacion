@@ -1,8 +1,7 @@
 import { useEffect } from "react";
-import { TrendingUp, Volume2, Wallet } from "lucide-react";
+import { TrendingUp, Wallet } from "lucide-react";
 import { MERCADO, expectedCost, money } from "@rumbo/engine";
 import { useApp } from "../store";
-import { Mascot } from "../Mascot";
 import { useVoice } from "../voice";
 import { AreaIcon, Card, Note, Screen } from "../ui";
 
@@ -19,12 +18,11 @@ const FAMILY_CHECKS: Record<string, { expenses: string; check: string }> = {
 
 export function Familia() {
   const { s, rec, badge, iaOf } = useApp();
-  const speak = useVoice();
   const ingreso = (id: string) => { const r = iaOf(id); return r ? (r.mercado?.ingreso_egresados_2018_2022?.promedio ?? null) : (MERCADO[id]?.ingresoMediano ?? null); };
   useEffect(() => badge("familia"), [badge]);
-  const line = "Lo que conviene saber para acompañar sus estudios: tiempo, inversión y gastos por consultar.";
+  const speak = useVoice();
   useEffect(() => {
-    void speak(line);
+    void speak("Lo que conviene saber para acompañar sus estudios: tiempo, inversión y gastos por consultar.");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -35,7 +33,6 @@ export function Familia() {
     <Screen>
       <div className="family-page">
       <h1 className="text-[32px] font-extrabold">Para la familia</h1>
-      <div className="results-intro"><Mascot size={44} mood="happy" talking={s.speaking} /><p>{line}</p><button className="results-replay" onClick={() => speak(line)} aria-label="Escuchar orientación familiar"><Volume2 size={16} aria-hidden /><span>Escuchar</span></button></div>
 
       <section className="family-study-grid" aria-label="Qué prever para cada carrera">
         {rec.top.map(({ c }, i) => {

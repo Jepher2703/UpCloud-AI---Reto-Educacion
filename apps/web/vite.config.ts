@@ -24,7 +24,7 @@ export default defineConfig({
         start_url: base,
         icons: [{ src: "icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }],
       },
-      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true, globPatterns: ["**/*.{js,css,html,svg,woff2}"], globIgnores: ["carreras/**"], navigateFallbackDenylist: [/^\/api/, /\/carreras\//] },
+      workbox: { skipWaiting: true, clientsClaim: true, cleanupOutdatedCaches: true, globPatterns: ["**/*.{js,css,html,svg,webp,woff2}"], globIgnores: ["carreras/**"], navigateFallbackDenylist: [/^\/api/, /\/carreras\//] },
     }),
   ],
   server: { proxy: { "/api": "http://localhost:8787" } },

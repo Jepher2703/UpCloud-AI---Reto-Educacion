@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ChartColumn, Clock3, Compass, Heart, HelpCircle,
 import { CARDS, CIUDADES, CONCERNS, CURSOS, PERFILES, type Concern, type Gestion, type Pref } from "@rumbo/engine";
 import { useApp, type Nota } from "../store";
 import { Mascot, Speech, type Mood } from "../Mascot";
-import { useVoice } from "../voice";
+import { useVoice, stopVoice } from "../voice";
 import { Btn, Icon } from "../ui";
 import { validarApodo } from "../nick";
 
@@ -12,9 +12,10 @@ export function VoiceToggle() {
   const { s, set } = useApp();
   return (
     <button
-      onClick={() => set({ voiceOn: !s.voiceOn })}
+      onClick={() => { stopVoice(); set({ voiceOn: !s.voiceOn, speaking: false }); }}
       aria-pressed={s.voiceOn}
       aria-label={s.voiceOn ? "Silenciar a Rumbi" : "Activar la voz de Rumbi"}
+      title={s.voiceOn ? "Silenciar a Rumbi" : "Activar la voz de Rumbi"}
       className="grid h-11 w-11 place-items-center rounded-full border-2 border-line bg-white"
     >
       {s.voiceOn ? <Volume2 size={20} aria-hidden /> : <VolumeX size={20} aria-hidden />}
@@ -75,6 +76,7 @@ export function Welcome() {
             {s.ia.hist.length > 0 && <button type="button" className="mt-2 w-full text-center text-sm text-ink2 underline" onClick={() => { set({ w: {}, idx: 0, step: 0, demoId: null, chat: [], bonus: {}, ia: { hist: [], perfil: null, estado: null, sugerencias: [], rec: null, busy: false, error: null } }); go("conversa"); }}>Empezar de cero</button>}
           </form>
           <p className="welcome-time"><Clock3 size={15} aria-hidden />Unos 3 minutos<span aria-hidden>·</span>Sin crear una cuenta</p>
+          {import.meta.env.DEV && <div className="mt-4 border-t border-line pt-4"><Btn variant="secondary" small onClick={() => demoDialog.current?.showModal()}>Ver un ejemplo<ArrowRight size={18} aria-hidden /></Btn><p className="mt-2 text-center text-xs text-ink2">Acceso temporal de diseño · sin conexión al orientador</p></div>}
         </section>
       </div>
       <section className="welcome-benefits" aria-label="Qué encontrarás en Rumbo">

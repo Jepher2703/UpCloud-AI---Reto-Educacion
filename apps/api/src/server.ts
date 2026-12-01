@@ -19,7 +19,7 @@ const limited = (ip: string, max: number) => {
 const ipOf = (h: string | undefined) => h?.split(",")[0]?.trim() || "local";
 
 app.get("/api/health", (c) =>
-  c.json({ ok: true, ia: Boolean(process.env.ANTHROPIC_API_KEY), voz: Boolean(process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) }),
+  c.json({ ok: true, ia: Boolean(process.env.ANTHROPIC_API_KEY), voz: Boolean(process.env.SOL_API_KEY) }),
 );
 
 app.post("/api/chat", async (c) => {
@@ -38,7 +38,7 @@ app.post("/api/chat", async (c) => {
 // ---- Modelo orientador (Amazon Bedrock): el navegador nunca ve la URL de AWS; este servidor reenvía la petición.
 const ORIENTADOR = (process.env.ORIENTADOR_API_URL ?? "").replace(/\/$/, "");
 app.get("/api/orientar/salud", (c) => c.json({ configurado: Boolean(ORIENTADOR) }));
-for (const ruta of ["chat", "recomendar"] as const) {
+for (const ruta of ["chat", "recomendar", "preguntar"] as const) {
   app.post(`/api/orientar/${ruta}`, async (c) => {
     if (!ORIENTADOR) return c.json({ error: "orientador_no_configurado" }, 503);
     if (limited(`or-${ruta}:` + ipOf(c.req.header("x-forwarded-for")), 40)) return c.json({ error: "demasiadas_solicitudes" }, 429);
@@ -54,22 +54,26 @@ for (const ruta of ["chat", "recomendar"] as const) {
 }
 
 app.post("/api/tts", async (c) => {
-  const key = process.env.ELEVENLABS_API_KEY;
-  const voice = process.env.ELEVENLABS_VOICE_ID;
-  if (!key || !voice) return c.body(null, 204);
+  const key = process.env.SOL_API_KEY;
+  const voice = process.env.SOL_VOICE_ID?.trim();
+  if (!key) return c.body(null, 204);
   if (limited("tts:" + ipOf(c.req.header("x-forwarded-for")), 30)) return c.body(null, 429);
   const body = await c.req.json().catch(() => null);
   const text = typeof body?.text === "string" ? body.text.slice(0, 500) : "";
   if (!text) return c.body(null, 400);
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
+  const r = await fetch("https://api.buildsol.ai/v1/text-to-speech", {
     method: "POST",
-    headers: { "xi-api-key": key, "Content-Type": "application/json", Accept: "audio/mpeg" },
-    body: JSON.stringify({ text, model_id: process.env.ELEVENLABS_MODEL ?? "eleven_flash_v2_5" }),
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "audio/mpeg" },
+    body: JSON.stringify({ text, ...(voice ? { voice_id: voice } : {}), speed: 1.0, output_format: "mp3" }),
+    signal: AbortSignal.timeout(40_000),
   }).catch(() => null);
-  if (!r?.ok || !r.body) return c.body(null, 204);
+  if (!r?.ok || !r.body) {
+    console.warn("Sol TTS no disponible", { status: r?.status ?? "network_error" });
+    return c.body(null, 503);
+  }
   return new Response(r.body, { headers: { "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
 });
 
 const port = Number(process.env.PORT ?? 8787);
 serve({ fetch: app.fetch, port });
-console.log(`Rumbo API en http://localhost:${port} · IA: ${process.env.ANTHROPIC_API_KEY ? "sí" : "no (modo determinista)"} · voz ElevenLabs: ${process.env.ELEVENLABS_API_KEY ? "sí" : "no (voz del navegador)"}`);
+console.log(`Rumbo API en http://localhost:${port} · IA: ${process.env.ANTHROPIC_API_KEY ? "sí" : "no (modo determinista)"} · voz Sol: ${process.env.SOL_API_KEY ? "sí" : "no (voz del navegador)"}`);
