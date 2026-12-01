@@ -153,3 +153,13 @@ El frontend **no necesita editarlo**: solo guardarlo y reenviarlo. `null` = toda
 | 502 | `{"error":"bedrock","codigo":"..."}` | Falló la llamada a Bedrock. Mostrar «Algo falló, intenta de nuevo». |
 
 Cada llamada tarda unos segundos (`/recomendar` es la más lenta; mídanlo con `pruebas/correr_pruebas.py`): mostrar un indicador de carga (por ejemplo «escribiendo…»). El tiempo máximo es 30 s.
+
+
+---
+
+## Rutas agregadas después
+
+- `POST /preguntar` — chat flotante de Rumbi. Request: `{"pregunta": "...", "historial": [...], "carrera_id": "C01"?, "perfil": {...}?}`. Response: `{"tipo": "conversacion|apoyo|bloqueado", "reply": "...", "carreras": ["C01"]}`. Responde solo con datos del catálogo; ante señales de crisis devuelve `tipo: "apoyo"`.
+- `POST /tts` — voz Sol. Request: `{"text": "..."}` (máx. 500 caracteres). Response `200 audio/mpeg`, o `204` si el servidor no tiene clave de voz (el navegador usa su propia voz). La clave `SOL_API_KEY` vive solo en la Lambda.
+- `GET /salud` — comprobación rápida: `{"ok": true, "modelo_configurado": true, "guardrail": true}`.
+- En `estado` (respuesta de `/chat`) se añade `progreso` (0–100), usado por la barra "Conociéndote". `listo_para_recomendar` solo pasa a `true` con intereses precisos, presupuesto, preocupaciones, tipo de camino y cursos conocidos (o por los topes de los turnos 12 y 15).
