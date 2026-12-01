@@ -70,8 +70,18 @@ def _sin_acentos(s):
 
 _CRISIS = re.compile(
     r"(suicid|quiero morir|quisiera morir|me quiero morir|no quiero vivir|ya no quiero vivir|matarme|"
-    r"quitarme la vida|acabar con mi vida|hacerme dano|hacerme mal|lastimarme|me corto|cortarme|autolesi)"
+    r"quitarme la vida|acabar con mi vida|hacerme dano|hacerme mal|lastimarme|me corto|cortarme|autolesi|"
+    r"no quiero seguir viviendo|ya no puedo mas con mi vida|no aguanto mas|no vale la pena vivir|"
+    r"quiero desaparecer)"
 )
+
+# Lineas de ayuda reales en Peru; cualquier otro numero que invente el modelo se descarta.
+_NUMEROS_OK = {"100", "105", "106", "113", "116"}
+_RE_NUM_AYUDA = re.compile(r"(?:l[ií]nea|llama(?:r)?(?:\s+(?:al|a\s+la))?|marca(?:r)?|tel[eé]fono)\s*(?:gratuita\s*)?(?:n[uú]mero\s*)?(\d{3,4})(?!\d)", re.I)
+
+
+def numero_ayuda_dudoso(texto):
+    return any(n not in _NUMEROS_OK for n in _RE_NUM_AYUDA.findall(texto or ""))
 
 
 def hay_crisis(texto):
@@ -211,6 +221,8 @@ def responder_conversacion(perfil, estado, campo, msgs):
     if g["bloqueado"]:
         return g["mensaje"], True
     limpio = quitar_frases(re.sub(r"\*+", "", g["texto"]), _RE_PROMESA)
+    if numero_ayuda_dudoso(limpio):
+        return prompts.MENSAJE_APOYO, False
     return limpio or SEGUIR, False
 
 
@@ -490,6 +502,8 @@ def manejar_preguntar(body):
     if go["bloqueado"]:
         return 200, {"tipo": "bloqueado", "reply": go["mensaje"]}
     limpio = quitar_frases(re.sub(r"\*+", "", go["texto"]), _RE_ESTADISTICA)
+    if numero_ayuda_dudoso(limpio):
+        return 200, {"tipo": "apoyo", "reply": prompts.MENSAJE_APOYO}
     return 200, {"tipo": "conversacion", "reply": limpio or SEGUIR, "carreras": [c["id"] for c in mencion]}
 
 # ----------------------------------------------------------------------------- /tts (voz Sol; la clave vive solo en la variable SOL_API_KEY)
