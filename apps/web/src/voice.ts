@@ -19,6 +19,9 @@ function pickVoice(): SpeechSynthesisVoice | undefined {
   return vs.find((v) => /es-(pe|419|us|mx)/i.test(v.lang)) ?? vs.find((v) => /google|natural|online/i.test(v.name)) ?? vs[0];
 }
 
+const BASE = ((import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_ORIENTADOR_URL ?? "").replace(/\/$/, "");
+const TTS_URL = BASE ? `${BASE}/tts` : "/api/tts";
+
 const plain = (t: string) => t.replace(/[•*_#«»]/g, "").replace(/\n+/g, ". ").slice(0, 480);
 
 /** Voz de Rumbi: Sol (vía /api/tts) si está configurado; si no, la voz del navegador. */
@@ -46,7 +49,7 @@ export function useVoice() {
         try {
           const controller = new AbortController();
           pending = controller;
-          const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }), signal: controller.signal });
+          const r = await fetch(TTS_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: t }), signal: controller.signal });
           if (!active()) return;
           if (r.status === 200) {
             const blob = await r.blob();
