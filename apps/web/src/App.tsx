@@ -27,9 +27,9 @@ const TABS: { id: Screen; label: string; Icon: typeof Compass; match: Screen[] }
 export default function App() {
   const { s, set, go, hasProfile } = useApp();
   useEffect(() => {
-    stopVoice();
-    set({ speaking: false });
-    return stopVoice;
+    // Solo se corta la voz al SALIR de una pantalla (cleanup). Si se cortara también al entrar,
+    // este efecto del padre correría después del efecto del hijo y cancelaría su saludo.
+    return () => { stopVoice(); set({ speaking: false }); };
   }, [s.screen, set]);
   const View = VIEWS[s.screen];
   const needsProfile = !["welcome", "conversa", "guide"].includes(s.screen);
