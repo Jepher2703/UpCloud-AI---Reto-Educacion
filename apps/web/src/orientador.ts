@@ -1,7 +1,7 @@
 /** Cliente del modelo orientador (Amazon Bedrock). El navegador habla con /api/orientar/*; el servidor reenvía a AWS. */
 
 export interface IaMsg { rol: "user" | "assistant"; texto: string }
-export interface IaEstado { listo_para_recomendar: boolean; campos_faltantes: string[]; confianza: "baja" | "media" | "alta"; turnos: number }
+export interface IaEstado { listo_para_recomendar: boolean; campos_faltantes: string[]; confianza: "baja" | "media" | "alta"; turnos: number; progreso?: number }
 export interface IaRasgo { rasgo: string; evidencia: string }
 export interface IaRuta { nombre?: string; tipo?: string; duracion_anios?: number; pension_min?: number; pension_max?: number; presupuesto_mensaje?: string }
 export interface IaMercado {
