@@ -492,6 +492,51 @@ def manejar_preguntar(body):
     limpio = quitar_frases(re.sub(r"\*+", "", go["texto"]), _RE_ESTADISTICA)
     return 200, {"tipo": "conversacion", "reply": limpio or SEGUIR, "carreras": [c["id"] for c in mencion]}
 
+# ----------------------------------------------------------------------------- /tts (voz Sol; la clave vive solo en la variable SOL_API_KEY)
+_TTS_VENTANA = []
+
+
+def manejar_tts(body):
+    """Devuelve (codigo, bytes mp3) o (codigo, None). Sin clave -> 204 y el navegador usa su propia voz."""
+    import urllib.request
+    clave = os.environ.get("SOL_API_KEY", "").strip()
+    if not clave:
+        return 204, None
+    texto = body.get("text") if isinstance(body.get("text"), str) else ""
+    texto = texto.strip()[:500]
+    if not texto:
+        return 400, None
+    ahora = time.time()
+    _TTS_VENTANA[:] = [x for x in _TTS_VENTANA if ahora - x < 60]
+    if len(_TTS_VENTANA) >= 40:  # tope por contenedor para no gastar creditos
+        return 429, None
+    _TTS_VENTANA.append(ahora)
+    voz = os.environ.get("SOL_VOICE_ID", "").strip()
+    cuerpo = {"text": texto, "speed": 1.0, "output_format": "mp3"}
+    if voz:
+        cuerpo["voice_id"] = voz
+    req = urllib.request.Request(
+        "https://api.buildsol.ai/v1/text-to-speech",
+        data=json.dumps(cuerpo).encode("utf-8"),
+        headers={"Authorization": "Bearer " + clave, "Content-Type": "application/json", "Accept": "audio/mpeg"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            return 200, r.read()
+    except Exception as e:  # noqa
+        print("Sol TTS no disponible:", type(e).__name__)
+        return 503, None
+
+
+def _audio_http(codigo, datos):
+    if datos is None:
+        return {"statusCode": codigo, "headers": {**CORS}, "body": ""}
+    return {"statusCode": codigo, "isBase64Encoded": True,
+            "headers": {"Content-Type": "audio/mpeg", "Cache-Control": "no-store", **CORS},
+            "body": base64.b64encode(datos).decode("ascii")}
+
+
 # ----------------------------------------------------------------------------- entrada de Lambda
 def lambda_handler(event, context=None):
     try:
@@ -513,6 +558,8 @@ def lambda_handler(event, context=None):
             return responder_http(400, {"error": "json_invalido"})
         if not isinstance(body, dict):
             return responder_http(400, {"error": "json_invalido"})
+        if ruta.endswith("/tts"):
+            return _audio_http(*manejar_tts(body))
         if not MODEL_ID:
             return responder_http(500, {"error": "configuracion", "detalle": "Falta la variable de entorno MODEL_ID."})
         if ruta.endswith("/chat"):
