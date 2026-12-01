@@ -11,7 +11,7 @@ const normalizar = (t: string) =>
 
 // Se bloquean si aparecen dentro del apodo (ya normalizadas, sin letras repetidas).
 const CONTIENE = [
-  "porn", "sexo", "sexual", "sexy", "xxx", "puta", "puto", "mierda", "carajo", "verga", "pija", "chocha", "coño",
+  "porn", "sexo", "sexual", "sexy", "puta", "puto", "mierda", "carajo", "verga", "pija", "chocha", "coño",
   "follar", "culear", "chupa", "mamada", "mamar", "masturb", "orgasm", "erotic", "desnud", "tetas", "nalgas", "pervert",
   "violar", "violador", "pedofil", "pedo", "cabron", "pendejo", "huevon", "weon", "imbecil", "idiota", "estupid", "maldit", "gilipollas",
   "muerte", "muerto", "muerta", "morir", "cadaver", "sangre", "sangri", "diablo", "satan", "demonio", "infierno", "zombi", "calavera", "asesin", "matar", "odiar", "cortar", "ahorcar", "suicid", "autolesion", "anorex", "bulim", "basura", "inutil", "perdedor", "loser", "estupid", "tarado", "retard", "psicopata", "sicario", "narco", "pistola", "terror", "kill", "death", "devil", "gore", "marica", "maricon", "negro", "terruco", "terrorist", "nazi", "hitler", "asesin", "matar", "suicid",
@@ -27,6 +27,8 @@ export function validarApodo(texto: string): ResultadoApodo {
   if (!limpio) return { ok: true, valor: "" };
   if (!/^[\p{L}][\p{L} .'’-]*$/u.test(limpio)) return { ok: false, motivo: "Usa solo letras, sin números ni símbolos." };
   const n = normalizar(limpio);
+  // "xxx" se revisa aparte: al normalizar (sin letras repetidas) quedaría como "x" y vetaría Alex, Max, Ximena...
+  if (/x{3,}/i.test(limpio)) return { ok: false, motivo: "Elige otro apodo: uno que puedas compartir en el colegio y en tu casa." };
   if (n.length < 2) return { ok: false, motivo: "Escribe al menos dos letras." };
   const sinEspacios = limpio.split(" ").map(normalizar);
   if (CONTIENE.some((w) => n.includes(normalizar(w))) || EXACTO.some((w) => n === normalizar(w) || sinEspacios.includes(normalizar(w)))) {
