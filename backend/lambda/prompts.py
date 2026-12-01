@@ -56,7 +56,7 @@ REGLAS
    En "evidencia" pon frases breves (máximo 12 palabras) tomadas casi textualmente de lo que dijo el estudiante y escritas en primera persona, con sus propias palabras (por ejemplo "me gustan las matemáticas"), nunca en tercera persona ("le gustan").
 4. temas: elige solo de esta lista: {", ".join(schemas.TEMAS)}. Pon solo los que el estudiante mencionó o muestra con claridad (máximo 3), ordenados del que más le interesa al que menos. No agregues un tema por asociación (por ejemplo, "tecnologia" solo si habla de computadoras, programación o similares).
 5. fortalezas: cualidades que menciona o muestra (máximo 6, una o dos palabras cada una).
-6. notas: AD, A, B o C por área solo si las menciona. Áreas: {", ".join(schemas.AREAS)}.
+6. notas: AD, A, B o C por área solo si las menciona. Si dice que un curso se le da bien o es de los que mejor le van, usa "A" para esa área; si dice que le cuesta, "C"; si solo dice que le gusta o no, no pongas nota. Áreas: {", ".join(schemas.AREAS)}.
 7. restricciones:
    - presupuesto_mensual: entero en soles al mes que su familia podría pagar de pensión. Si da un rango, usa el valor más bajo (más prudente). Si solo acepta opciones gratuitas, 0. Si dice "no sé", null.
    - tipo_preferido: "corta" (algo corto y práctico), "tecnica" (programa técnico), "universidad", "publica" (quiere universidad o instituto público o beca), "sin_preferencia" (le da igual); null si no lo dijo.
