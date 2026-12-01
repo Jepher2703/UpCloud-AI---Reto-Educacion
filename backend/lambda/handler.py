@@ -236,11 +236,13 @@ def responder_conversacion(perfil, estado, campo, msgs):
     if numero_ayuda_dudoso(limpio):
         return prompts.MENSAJE_APOYO, False
     if not estado["listo_para_recomendar"]:
+        # El botón todavía no existe para el estudiante: no se le promete ni se da por terminada la conversación.
+        # Se conserva el resto del mensaje y, si se quedó sin pregunta, se retoma la pendiente.
+        antes = limpio
         limpio = re.sub(r"\s{2,}", " ", _RE_YA_TENGO.sub(" ", limpio)).strip() or limpio
-    if not estado["listo_para_recomendar"] and _RE_BOTON.search(limpio):
-        # El botón todavía no existe para el estudiante: no se le promete. Se conserva el resto y se retoma la pregunta pendiente.
-        limpio = quitar_frases(limpio, _RE_BOTON)
-        if "?" not in limpio:
+        if _RE_BOTON.search(limpio):
+            limpio = quitar_frases(limpio, _RE_BOTON)
+        if limpio != antes and "?" not in limpio:
             limpio = (limpio + " " + PREGUNTA_FIJA.get(campo, SEGUIR)).strip()
     return limpio or SEGUIR, False
 
