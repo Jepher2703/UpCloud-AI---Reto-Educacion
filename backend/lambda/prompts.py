@@ -82,7 +82,8 @@ _PREGUNTAS = {
                           "crear algo con eso, o explicárselo a otros), o pídele un ejemplo de algo que hizo y disfrutó. No nombres carreras."),
     "profundizar": ("Ya tienes lo básico, pero conviene conocerlo un poco más antes de mostrar opciones. Haz UNA pregunta de elegir entre dos "
                     "actividades o situaciones opuestas (por ejemplo, trabajar con personas o con máquinas, algo estructurado o libre) para afinar. "
-                    "No nombres carreras."),
+                    "Presenta la pregunta como algo que te ayuda a conocerlo mejor, en tono natural. No digas que ya tienes todo lo que necesitas ni que ya puedes "
+                    "mostrar opciones, y no menciones ningún botón: todavía estás conociéndolo. No nombres carreras."),
     "presupuesto": ("Preguntar con tacto cuánto podría pagar su familia al mes por la pensión (aproximado). "
                     "Aclara que es solo para mostrar opciones realistas, que puede responder 'no sé' y que existen opciones públicas."),
     "preocupaciones": ("Preguntar qué le preocupa de elegir carrera (el costo, que sea muy difícil, lo que opine su familia, "

@@ -175,7 +175,7 @@ def revisar(texto, fuente):
 _VERBOS_VER = r"(ver[aá]s|podr[aá]s ver|te (voy a )?mostrar|mostrar[eé]|veremos|vemos|ver[eé]mos)"
 _RE_PROMESA = re.compile(r"(instituci|sedes?\b|horarios?|modalidad).{0,90}" + _VERBOS_VER + "|" + _VERBOS_VER + r".{0,90}(instituci|sedes?\b|horarios?|modalidad)", re.I)
 _RE_ESTADISTICA = re.compile(r"\b(muchos|muchas|la mayor[ií]a de|varios|bastantes|casi todos)\s+(los\s+|las\s+)?(estudiantes|egresados|j[oó]venes|profesionales|alumnos)\b|compatible con (el )?trabaj|medio tiempo", re.I)
-_RE_BOTON = re.compile(r"ver mis opciones|bot[oó]n", re.I)
+_RE_BOTON = re.compile(r"ver mis opciones|bot[oó]n|(ya )?tengo (todo )?lo que necesito|ya (puedo|podemos) (mostrarte|ver)", re.I)
 PREGUNTA_FIJA = {
     "intereses": "¿Qué te gusta hacer en tu tiempo libre?",
     "detalle_intereses": "¿Qué es lo que más disfrutas de eso: crear, resolver problemas o ayudar a otras personas?",
