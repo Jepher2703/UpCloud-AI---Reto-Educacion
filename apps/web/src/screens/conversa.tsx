@@ -132,6 +132,12 @@ export function Conversa() {
             <p className="conversation-brand text-[13px] font-semibold text-ink2"><b className="font-display text-base font-extrabold text-ink">rumbo<span className="text-magenta">.</span></b><span>Orienta, no decide</span></p>
             <h1 className="text-xl font-extrabold">Conversemos</h1>
             <p className="text-sm text-ink2">{ia.busy ? "Rumbi está pensando…" : "Cuéntame con tus palabras"}</p>
+            {typeof ia.estado?.progreso === "number" && (
+              <div className="mt-1 flex items-center gap-2" role="progressbar" aria-label="Qué tanto te conoce Rumbi" aria-valuemin={0} aria-valuemax={100} aria-valuenow={ia.estado.progreso}>
+                <div className="h-1.5 w-full max-w-[200px] overflow-hidden rounded-full bg-line"><div className="h-1.5 rounded-full bg-magenta transition-all duration-500" style={{ width: `${ia.estado.progreso}%` }} /></div>
+                <span className="text-xs font-semibold text-ink2">{ia.estado.progreso >= 100 ? "¡Listo!" : "Conociéndote"}</span>
+              </div>
+            )}
           </div>
           <div className="conversation-header-actions"><button onClick={() => setPanel(!panel)} aria-expanded={panel} aria-controls="conversation-insights" className="conversation-panel-toggle min-h-11 rounded-full border-2 border-line bg-white px-3 text-sm font-semibold">Lo que entiendo</button><VoiceToggle /></div>
         </header>

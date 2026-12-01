@@ -103,7 +103,7 @@ def campo_a_preguntar(estado):
     for c in ("intereses", "detalle_intereses", "presupuesto", "preocupaciones", "tipo_preferido", "notas"):
         if c in estado["campos_faltantes"]:
             return c
-    return "profundizar" if estado.get("turnos", 0) < 12 else "ninguno"
+    return "profundizar" if estado.get("turnos", 0) < 15 else "ninguno"
 
 
 def system_conversacion(perfil, estado, campo):

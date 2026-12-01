@@ -204,12 +204,21 @@ def estado_perfil(perfil, turnos_usuario):
         falta.append("tipo_preferido")
     if all(v is None for v in p["notas"].values()):
         falta.append("notas")
-    base = (intereses_ok and intereses_precisos and p["restricciones"]["presupuesto_mensual"] is not None)
-    # Con tipo de camino y preocupaciones ya conocidos basta desde el turno 5/6; si el estudiante no los precisó
-    # (por ejemplo "me da igual", "nada en especial"), no se le insiste: desde el turno 7 ya se puede.
-    listo = (base and turnos_usuario >= 5
-             and p["restricciones"]["tipo_preferido"] is not None
-             and (bool(p["preocupaciones"]) or turnos_usuario >= 6)) or (base and turnos_usuario >= 7) or turnos_usuario >= 12
+    pres_ok = p["restricciones"]["presupuesto_mensual"] is not None
+    base = intereses_ok and intereses_precisos and pres_ok
+    # Estilo Akinator: Rumbi sigue preguntando hasta conocer los 6 datos (intereses, detalle, presupuesto,
+    # preocupaciones, tipo de camino y cursos) y tener señales claras (al menos 2 intereses fuertes) con 8+ turnos.
+    # Si el estudiante no puede o no quiere precisar algo ("no sé", "me da igual"), no se le insiste sin fin:
+    # con los datos base se puede desde el turno 12, y en cualquier caso desde el 15.
+    completo = base and not any(c in falta for c in ("preocupaciones", "tipo_preferido", "notas"))
+    listo = ((completo and n3 >= 2 and turnos_usuario >= 8)
+             or (completo and turnos_usuario >= 10)
+             or (base and turnos_usuario >= 12)
+             or turnos_usuario >= 15)
+    conocidos = 6 - len([c for c in falta if c in ("intereses", "detalle_intereses", "presupuesto", "preocupaciones", "tipo_preferido", "notas")])
+    if n3 < 2 and "intereses" not in falta and "detalle_intereses" not in falta:
+        conocidos = min(conocidos, 5)  # aún falta afinar los gustos
+    progreso = 100 if listo else min(95, int(conocidos / 6 * 100))
     if n3 >= 2 and turnos_usuario >= 4:
         conf = "alta"
     elif n2 >= 2:
@@ -217,4 +226,4 @@ def estado_perfil(perfil, turnos_usuario):
     else:
         conf = "baja"
     return {"listo_para_recomendar": bool(listo), "campos_faltantes": falta,
-            "confianza": conf, "turnos": turnos_usuario}
+            "confianza": conf, "turnos": turnos_usuario, "progreso": progreso}
