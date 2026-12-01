@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ExternalLink, Gamepad2, MessageCircle, Pencil, PlayCircle, Settings, Share2, Sparkles, Star, X, Youtube } from "lucide-react";
 import {
@@ -147,6 +147,12 @@ export function Results() {
   const [sharing, setSharing] = useState(false);
   const settingsDialog = useRef<HTMLDialogElement>(null);
   const res = s.demoId ? null : s.ia.rec;
+  const speak = useVoice();
+  const line = res?.mensaje_inicial || "Estas opciones destacan según tus respuestas. Explóralas y compáralas.";
+  useEffect(() => {
+    void speak(line);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const share = async () => {
     if (sharing) return;
     setSharing(true);
@@ -275,6 +281,10 @@ export function Sim() {
   const c = sim ? CARRERA_BY_ID[sim.id] : undefined;
   const steps = c ? (SIM[c.area] ?? []) : [];
   const q = sim ? steps[sim.qi] : undefined;
+  useEffect(() => {
+    if (q && sim?.pick == null) void speak(q.q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sim?.qi, sim?.id]);
   if (!sim || !c) return null;
   const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
@@ -315,7 +325,7 @@ export function Sim() {
       ) : (
         <div className="grid gap-3">
           {q.options.map((o, i) => (
-            <Btn key={o.text} variant="secondary" className="!justify-start text-left" onClick={() => { set({ sim: { ...sim, pick: i, pasion: clamp(sim.pasion + o.pasion * 12), estres: clamp(sim.estres + o.estres * 14) } }); }}>{o.text}</Btn>
+            <Btn key={o.text} variant="secondary" className="!justify-start text-left" onClick={() => { set({ sim: { ...sim, pick: i, pasion: clamp(sim.pasion + o.pasion * 12), estres: clamp(sim.estres + o.estres * 14) } }); void speak(o.result); }}>{o.text}</Btn>
           ))}
         </div>
       )}

@@ -188,6 +188,7 @@ export function Guide() {
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
+    if (s.step !== 2 || !react) void speak(say);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.step]);
 

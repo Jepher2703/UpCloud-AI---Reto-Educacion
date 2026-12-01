@@ -50,6 +50,7 @@ export function Conversa() {
     if (!ia.hist.length) {
       set((o) => ({ ia: { ...o.ia, hist: [{ rol: "assistant", texto: saludo(o.nick) }] } }));
     }
+    void speak(saludo(s.nick));
     return () => { request.current++; stopVoice(); reco.current?.stop(); set((o) => ({ ia: { ...o.ia, busy: false } })); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -71,6 +72,7 @@ export function Conversa() {
         if (token !== request.current) return;
         const conRespuesta: IaMsg[] = [...nuevo, { rol: "assistant", texto: r.mensaje }];
         set((o) => ({ ia: { ...o.ia, hist: conRespuesta, perfil: r.perfil, estado: r.estado, sugerencias: r.tipo === "apoyo" ? [] : (r.sugerencias ?? []), apoyo: r.tipo === "apoyo", busy: false } }));
+        void speak(r.mensaje);
         if (turnos === 0) addXp(5);
       } catch {
         if (token !== request.current) return;

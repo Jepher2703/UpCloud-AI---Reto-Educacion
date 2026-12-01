@@ -44,6 +44,7 @@ export function Rumbi() {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const speak = useVoice();
   const hasEngine = s.demoId !== null || Object.keys(s.w).length > 0;
   const careerId = s.screen === "detail" || s.screen === "explorar" ? s.sel : s.screen === "sim" ? (s.sim?.id ?? null) : null;
 
@@ -65,9 +66,10 @@ export function Rumbi() {
              : { role: "assistant", content: `Tus rumbos actuales son: ${rec.top.map(({ c }) => c.nombre).join(", ")}. Ahora no pude conectarme para responder con detalle. Puedes consultar sus fichas o intentarlo otra vez.`, mode: "determinista", agents: ["Sin conexión"] };
       }
       set({ chat: [...history, reply] });
+      void speak(reply.content);
       setBusy(false);
     },
-    [s.chat, s.ia.perfil, s.ia.rec, s.demoId, rec, set, badge, addXp, profile, careerId, hasEngine],
+    [s.chat, s.ia.perfil, s.ia.rec, s.demoId, rec, set, badge, addXp, profile, careerId, hasEngine, speak],
   );
 
   useEffect(() => {

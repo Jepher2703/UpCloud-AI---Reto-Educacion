@@ -110,7 +110,7 @@ export function Explorar() {
           key={video.slug}
           ref={frame}
           onLoad={applyActivity}
-          src={urlVideo(video.slug, false)}
+          src={urlVideo(video.slug, s.voiceOn)}
           title={`Video guía y reto de ${video.nombre}`}
           aria-label={`Video guía y reto de ${video.nombre}`}
           allow="autoplay"

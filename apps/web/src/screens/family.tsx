@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { TrendingUp, Wallet } from "lucide-react";
 import { MERCADO, expectedCost, money } from "@rumbo/engine";
 import { useApp } from "../store";
+import { useVoice } from "../voice";
 import { AreaIcon, Card, Note, Screen } from "../ui";
 
 const FAMILY_CHECKS: Record<string, { expenses: string; check: string }> = {
@@ -19,6 +20,11 @@ export function Familia() {
   const { s, rec, badge, iaOf } = useApp();
   const ingreso = (id: string) => { const r = iaOf(id); return r ? (r.mercado?.ingreso_egresados_2018_2022?.promedio ?? null) : (MERCADO[id]?.ingresoMediano ?? null); };
   useEffect(() => badge("familia"), [badge]);
+  const speak = useVoice();
+  useEffect(() => {
+    void speak("Lo que conviene saber para acompañar sus estudios: tiempo, inversión y gastos por consultar.");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const presupuesto = ((s.ia.perfil as { restricciones?: { presupuesto_mensual?: number | null } } | null)?.restricciones?.presupuesto_mensual) ?? null;
   const maxIncome = Math.max(1, ...rec.top.map(({ c }) => ingreso(c.id) ?? 0));
