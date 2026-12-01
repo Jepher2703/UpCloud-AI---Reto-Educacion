@@ -177,7 +177,7 @@ _RE_PROMESA = re.compile(r"(instituci|sedes?\b|horarios?|modalidad).{0,90}" + _V
 _RE_ESTADISTICA = re.compile(r"\b(muchos|muchas|la mayor[ií]a de|varios|bastantes|casi todos)\s+(los\s+|las\s+)?(estudiantes|egresados|j[oó]venes|profesionales|alumnos)\b|compatible con (el )?trabaj|medio tiempo", re.I)
 _RE_BOTON = re.compile(r"ver mis opciones|bot[oó]n", re.I)
 # Frases que dan por terminada la conversación cuando aún faltan datos: se quita solo esa frase, no la pregunta que sigue.
-_RE_YA_TENGO = re.compile(r"[^.?!¿¡]*\b(ya )?tengo (todo |una buena idea|lo que necesito|suficiente|bastante)[^.?!]*[.!]\s*|[^.?!¿¡]*\bya (puedo|podemos) (mostrarte|ver)[^.?!]*[.!]\s*", re.I)
+_RE_YA_TENGO = re.compile(r"[^.?!¿¡]*\b(ya )?tengo (todo |una buena idea|lo que necesito|suficiente|bastante)[^.?!]*[.!]\s*|[^.?!¿¡]*\b(puedo|podemos|voy a) (mostrarte|ver|buscar) (las |tus |unas |algunas )?(carreras|opciones)[^.?!]*[.!]\s*", re.I)
 PREGUNTA_FIJA = {
     "intereses": "¿Qué te gusta hacer en tu tiempo libre?",
     "detalle_intereses": "¿Qué es lo que más disfrutas de eso: crear, resolver problemas o ayudar a otras personas?",
