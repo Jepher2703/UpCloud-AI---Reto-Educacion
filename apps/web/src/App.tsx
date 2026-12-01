@@ -1,7 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
-import { Award, BookOpen, Compass, Users } from "lucide-react";
+import { useEffect } from "react";
+import { ArrowRight, Award, BookOpen, Compass, Sparkles, Users } from "lucide-react";
 import { useApp, type Screen } from "./store";
 import { Guide, Welcome } from "./screens/onboarding";
+import { stopVoice } from "./voice";
 import { Conversa } from "./screens/conversa";
 import { Detail, Results, Sim } from "./screens/results";
 import { Familia } from "./screens/family";
@@ -23,7 +25,12 @@ const TABS: { id: Screen; label: string; Icon: typeof Compass; match: Screen[] }
 ];
 
 export default function App() {
-  const { s, go, hasProfile } = useApp();
+  const { s, set, go, hasProfile } = useApp();
+  useEffect(() => {
+    stopVoice();
+    set({ speaking: false });
+    return stopVoice;
+  }, [s.screen, set]);
   const View = VIEWS[s.screen];
   const needsProfile = !["welcome", "conversa", "guide"].includes(s.screen);
   const showNav = hasProfile && TABS.some((t) => t.match.includes(s.screen));
@@ -43,6 +50,11 @@ export default function App() {
               </button>
             );
           })}
+          <div className="app-nav-note">
+            <h2><Sparkles size={16} aria-hidden />A tu ritmo</h2>
+            <p>No necesitas decidir hoy. Explora una carrera y descubre qué te da curiosidad.</p>
+            <button onClick={() => go("carreras")}>Explorar carreras<ArrowRight size={15} aria-hidden /></button>
+          </div>
         </nav>
       )}
       <Rumbi />

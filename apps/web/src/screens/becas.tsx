@@ -9,8 +9,8 @@ const YA_ESTUDIANDO = ["F02", "F03"];
 
 /** Oportunidades: qué becas y créditos existen y a qué carreras y tipos de estudio aplican. */
 export function Becas() {
-  const { profile, rec } = useApp();
-  const list = matchBecas(FINANCIAMIENTO, { budget: profile.budget, grades: profile.grades });
+  const { profile, budgetKnown, rec } = useApp();
+  const list = budgetKnown ? matchBecas(FINANCIAMIENTO, { budget: profile.budget, grades: profile.grades }) : FINANCIAMIENTO.map((beca) => ({ beca, porque: "Consulta los requisitos y las bases oficiales." }));
   const nombreBeca = (id: string) => FINANCIAMIENTO.find((f) => f.id === id)?.nombre ?? id;
   return (
     <Screen>
@@ -19,7 +19,7 @@ export function Becas() {
 
       <section className="mt-5" aria-labelledby="para-tus-rumbos">
         <h2 id="para-tus-rumbos" className="text-2xl font-extrabold">Para tus rumbos</h2>
-        <div className="scholarship-grid mt-3 grid gap-3">
+        <div className="scholarship-grid scholarship-summary mt-3 grid gap-3">
           {(["U", "T"] as const).map((tipo) => {
             const carreras = rec.top.map(({ c }) => c).filter((c) => c.tipo === tipo);
             if (!carreras.length) return null;
@@ -44,7 +44,7 @@ export function Becas() {
         </div>
       </section>
 
-      <h2 className="mt-8 text-2xl font-extrabold">Todas las oportunidades</h2>
+      <h2 className="scholarship-all-heading text-2xl font-extrabold">Todas las oportunidades</h2>
       <div className="scholarship-grid mt-3 grid gap-3">
         {list.map(({ beca: f, porque }) => {
           const a = ALCANCE[f.id];
@@ -68,7 +68,7 @@ export function Becas() {
             </Card>
           );
         })}
-        <Note>Pregunta también en cada universidad o instituto por becas por rendimiento, descuentos por hermanos y escalas de pensión.</Note>
+        <div className="scholarship-footer"><Note>Pregunta también en cada universidad o instituto por becas por rendimiento, descuentos por hermanos y escalas de pensión.</Note></div>
       </div>
     </Screen>
   );

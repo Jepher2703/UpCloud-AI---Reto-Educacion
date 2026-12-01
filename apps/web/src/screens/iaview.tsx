@@ -17,10 +17,10 @@ export function IaTarjeta({ r }: { r: IaRec }) {
   const tono = ESTADO_TONO[r.presupuesto?.estado ?? "sin_dato"] ?? "ink";
   const d = r.mercado?.demanda_texto;
   return (
-    <div className="mt-3 grid gap-2">
-      {r.pension && <div className="flex flex-wrap items-center gap-1.5 text-sm"><Tag tone={tono}>Pensión {soles(r.pension.min)}–{soles(r.pension.max)} al mes</Tag></div>}
-      {r.presupuesto?.mensaje && <Note tone={tono === "magenta" ? "magenta" : tono === "lago" ? "lago" : "sol"}>{r.presupuesto.mensaje}</Note>}
-      {d && <p className="text-sm text-ink2">{d}</p>}
+    <div className="rumbo-card-finances mt-3 grid gap-2">
+      <div className="rumbo-pension"><p className="rumbo-section-label">Pensión referencial</p><p><strong>{r.pension ? `${soles(r.pension.min)}–${soles(r.pension.max)}` : "Por confirmar"}</strong>{r.pension && <span> al mes</span>}</p></div>
+      {r.presupuesto?.mensaje && <p className={`rumbo-budget rumbo-budget--${tono}`}>{r.presupuesto.mensaje}</p>}
+      <p className="rumbo-market-note">{d || "Demanda laboral: por confirmar"}</p>
     </div>
   );
 }
@@ -117,11 +117,19 @@ export function FuentesAlcance({ res }: { res: IaResultado | null }) {
   return (
     <details className="mt-3 rounded-2xl border-2 border-line bg-white p-3">
       <summary className="cursor-pointer text-sm font-extrabold">Fuentes y alcance</summary>
+      <FuentesContenido res={res} />
+    </details>
+  );
+}
+
+export function FuentesContenido({ res }: { res: IaResultado | null }) {
+  return (
       <div className="mt-2 grid gap-2 text-sm text-ink2">
         {res?.aviso && <p>{res.aviso}</p>}
+        {!res && <p>Esta orientación es un punto de partida para explorar, no una decisión. Los ingresos corresponden al empleo formal y no son una promesa de lo que ganarás.</p>}
         {res?.fuentes && <p>Fuentes: {Object.values(res.fuentes).join(" · ")}.</p>}
+        {!res && <p>Fuentes: Minedu y Pronabec, «Ingresos laborales esperados de egresados de la educación superior en el sector formal por familia de carrera» (publicado en diciembre de 2024; datos de 2023). Los datos pueden corresponder a grupos de carreras. El gris indica que no hay información suficiente; no significa baja demanda.</p>}
         <p>Rumbo orienta, no decide: la decisión es tuya y de tu familia. Las cifras de pensión, ingresos y demanda son referenciales.</p>
       </div>
-    </details>
   );
 }
