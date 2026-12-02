@@ -187,8 +187,30 @@ PREGUNTA_FIJA = {
     "notas": "¿Qué cursos del colegio se te dan mejor?",
     "profundizar": "Cuéntame algo más: ¿qué tipo de actividades disfrutas más en tu día a día?",
 }
+PROFUNDIZAR_ALTERNAS = [
+    "Cuéntame algo más: ¿qué tipo de actividades disfrutas más en tu día a día?",
+    "¿Prefieres trabajar con personas todo el día o más concentrado en tus cosas?",
+    "¿Te gusta más una rutina ordenada o que cada día sea distinto?",
+    "¿Qué cosa has hecho últimamente que disfrutaste tanto que se te pasó el tiempo?",
+]
+# Promesas a mitad de frase ("antes de mostrarte las opciones, ...") cuando el botón aún no existe.
+_RE_ANTES_MOSTRAR = re.compile(r"\b(antes de|para) (mostrarte|ver|buscar|darte) (las |tus |unas |algunas )?(opciones|carreras)[^,?.!]*[,:]?\s*", re.I)
 _RE_DIVIDIR = re.compile(r"(?<=[.!?…])\s+")
 SEGUIR = "Cuéntame un poco más: ¿qué actividades disfrutas o en qué sientes que eres bueno o buena?"
+
+
+def _pregunta_fija(campo, msgs):
+    """Pregunta de respaldo; en 'profundizar' elige una que el asistente aún no haya hecho."""
+    if campo != "profundizar":
+        return PREGUNTA_FIJA.get(campo, SEGUIR)
+    previo = " ".join(
+        (b.get("text", "") if isinstance(b, dict) else str(b))
+        for m in msgs if m.get("role") == "assistant" for b in (m.get("content") if isinstance(m.get("content"), list) else [m.get("content", "")])
+    )
+    for q in PROFUNDIZAR_ALTERNAS:
+        if q not in previo:
+            return q
+    return PREGUNTA_FIJA["profundizar"]
 
 
 def quitar_frases(texto, rx):
@@ -240,10 +262,12 @@ def responder_conversacion(perfil, estado, campo, msgs):
         # Se conserva el resto del mensaje y, si se quedó sin pregunta, se retoma la pendiente.
         antes = limpio
         limpio = re.sub(r"\s{2,}", " ", _RE_YA_TENGO.sub(" ", limpio)).strip() or limpio
+        limpio = _RE_ANTES_MOSTRAR.sub("", limpio).strip() or limpio
+        limpio = limpio[:1].upper() + limpio[1:]
         if _RE_BOTON.search(limpio):
             limpio = quitar_frases(limpio, _RE_BOTON)
         if limpio != antes and "?" not in limpio:
-            limpio = (limpio + " " + PREGUNTA_FIJA.get(campo, SEGUIR)).strip()
+            limpio = (limpio + " " + _pregunta_fija(campo, msgs)).strip()
     return limpio or SEGUIR, False
 
 
