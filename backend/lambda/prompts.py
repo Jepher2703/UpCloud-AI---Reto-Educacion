@@ -80,9 +80,9 @@ _PREGUNTAS = {
                           "Profundiza como en un juego de adivinanza: reacciona a lo que dijo y pregunta UNA cosa concreta para precisar, "
                           "ofreciéndole dos o tres opciones para elegir (por ejemplo, si le gusta más resolver problemas, ver para qué sirve, "
                           "crear algo con eso, o explicárselo a otros), o pídele un ejemplo de algo que hizo y disfrutó. No nombres carreras."),
-    "profundizar": ("Ya tienes lo básico, pero conviene conocerlo un poco más antes de mostrar opciones. Haz UNA pregunta de elegir entre dos "
+    "profundizar": ("Ya tienes lo básico, pero conviene conocerlo un poco más. Haz UNA pregunta de elegir entre dos "
                     "actividades o situaciones opuestas (por ejemplo, trabajar con personas o con máquinas, algo estructurado o libre) para afinar. "
-                    "Presenta la pregunta como algo que te ayuda a conocerlo mejor, en tono natural. No digas que ya tienes todo lo que necesitas ni que ya puedes "
+                    "No repitas ni reformules una pregunta que ya hiciste antes en la conversación. No digas 'antes de mostrarte opciones'. Presenta la pregunta como algo que te ayuda a conocerlo mejor, en tono natural. No digas que ya tienes todo lo que necesitas ni que ya puedes "
                     "mostrar opciones, y no menciones ningún botón: todavía estás conociéndolo. No nombres carreras."),
     "presupuesto": ("Preguntar con tacto cuánto podría pagar su familia al mes por la pensión (aproximado). "
                     "Aclara que es solo para mostrar opciones realistas, que puede responder 'no sé' y que existen opciones públicas."),
